@@ -21,6 +21,12 @@ form direction, veto/map-pool modelling, per-map role tracking and BO3 series pr
   (ban/pick frequencies, strengths), then per predicted map computes a win probability from
   historical map strength + current per-player form, yielding 2-0 / 2-1 / 1-2 / 0-2
   probabilities and projected per-player stat lines (rating, kills, HS%, TTK) on each map.
+- **Live tracking** (`/live`) — round-by-round in-map analysis: time to first shot, time to
+  kill, HS%, missed smokes/team flashes and per-player performance-vs-normal deltas against
+  pre-match baselines, feeding a live map win probability (race-to-13 DP over a per-round
+  probability shifted by performance, opening-duel, economy and utility-discipline factors).
+  Driven by a seeded replayable simulator behind a feed-agnostic `LiveRound` contract — see
+  `docs/live-ingestion.md` for wiring CS2 Game State Integration or demo parsing instead.
 
 ## Pages
 
@@ -30,6 +36,7 @@ form direction, veto/map-pool modelling, per-map role tracking and BO3 series pr
 | `/teams/[id]` | Map pool table, permaban callout, roster form, per-map "who plays where" |
 | `/players/[id]` | Stat cards, rating trend chart, map-by-map table with baseline deltas |
 | `/matchup?a=&b=` | Full BO3 prediction: veto walk-through, map win probs, projected lines |
+| `/live?a=&b=&map=&seed=` | Live tracker: win-prob chart, model factors, live-vs-normal tiles |
 | `/maps` | League map meta: play/pick/ban volume, strongest teams, permabanners |
 
 ## Data

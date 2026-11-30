@@ -41,6 +41,57 @@ for (const s of predictVeto("vitality", "spirit")) {
   );
 }
 
+// ---------------------------------------------------------------- live layer
+import { buildBaselinePack } from "../lib/live/baselines";
+import { LiveMatchSimulator } from "../lib/live/simulator";
+import { liveWinProbability } from "../lib/live/model";
+
+const pack = buildBaselinePack("vitality", "spirit", "mirage");
+console.log("\nLive pack: prior P(VIT win mirage) =", (pack.pPriorA * 100).toFixed(1) + "%");
+
+const sim = new LiveMatchSimulator(pack, 42);
+let probPath: string[] = [(pack.pPriorA * 100).toFixed(0)];
+while (!sim.isFinished()) {
+  const r = sim.playRound();
+  if (!r) break;
+  const { pMapA, factors } = liveWinProbability(sim.state, pack);
+  probPath.push((pMapA * 100).toFixed(0));
+  if (
+    [factors.performance, factors.openingDuels, factors.economy, factors.utility].some(
+      (f) => Math.abs(f) > 1,
+    )
+  ) {
+    throw new Error("factor out of [-1,1]");
+  }
+}
+const fin = sim.score;
+console.log(`Sim (seed 42): final ${fin.a}-${fin.b} in ${sim.state.rounds.length} rounds`);
+console.log("Win-prob path (%):", probPath.join(" "));
+const lastP = Number(probPath[probPath.length - 1]);
+if ((fin.a > fin.b && lastP < 50) || (fin.b > fin.a && lastP > 50)) {
+  throw new Error("final win prob disagrees with final score");
+}
+
+// Calibration: across many sims the win share should track the prior.
+let winsA = 0;
+const N = 400;
+for (let i = 0; i < N; i++) {
+  const s = new LiveMatchSimulator(pack, 1000 + i);
+  while (!s.isFinished() && s.playRound()) {
+    /* play out */
+  }
+  if (s.score.a > s.score.b) winsA++;
+}
+console.log(
+  `Calibration: sim win share VIT = ${((winsA / N) * 100).toFixed(1)}% vs prior ${(pack.pPriorA * 100).toFixed(1)}%`,
+);
+
+// Sample TTFS / utility baselines exist.
+const zywoo = pack.teamA.players.find((p) => p.nickname === "ZywOo")!;
+console.log(
+  `ZywOo baselines: ttfs ${(zywoo.ttfsMs / 1000).toFixed(1)}s, ttk ${Math.round(zywoo.ttkMs)}ms, smokeMiss ${(zywoo.smokeMissRate * 100).toFixed(0)}%, smokes/r ${zywoo.smokesPerRound.toFixed(2)}`,
+);
+
 const pred = predictSeries("vitality", "spirit");
 console.log("\nVIT win series:", (pred.pSeriesA * 100).toFixed(1) + "%", {
   "2-0": (pred.p20 * 100).toFixed(1),

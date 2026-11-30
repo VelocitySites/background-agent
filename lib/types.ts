@@ -69,11 +69,18 @@ export interface PlayerMapLine {
   adr: number;
   /** Avg time-to-kill in won duels, milliseconds. */
   ttkMs: number;
+  /** Avg time from round start to this player's first shot, milliseconds. */
+  ttfsMs: number;
   rating: number;
   /** T-side opening attempts split by bombsite (entry tracking). */
   entriesA: number;
   entriesB: number;
   entryWins: number;
+  /** Utility discipline: smokes thrown / smokes that missed their lineup. */
+  smokesThrown: number;
+  smokesMissed: number;
+  flashesThrown: number;
+  teammatesFlashed: number;
 }
 
 export interface MapResult {

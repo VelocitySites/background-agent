@@ -519,6 +519,20 @@ function playMap(a: Ctx, b: Ctx, map: MapName, dateMs: number): MapResult {
         attempts,
         Math.max(0, Math.round(attempts * clamp(0.38 + spec.skill * 0.2 + form * 0.4 + normal(0, 0.08), 0.1, 0.85))),
       );
+      // Time to first shot: entries/AWPs engage early, supports hold late.
+      const ttfsBase =
+        spec.role === "Entry" ? 11500 : spec.role === "AWP" ? 13500 : spec.role === "Rifler" ? 15500 : 18000;
+      const ttfs = Math.round(ttfsBase - spec.aggression * 3000 + normal(0, 1200));
+      // Utility volume by role; miss rate falls with skill and current form.
+      const utilRate = spec.role === "Support" ? 0.62 : spec.role === "IGL" ? 0.55 : 0.4;
+      const smokesThrown = Math.max(0, Math.round(totalRounds * utilRate * 0.55 + normal(0, 1.2)));
+      const missRate = clamp(0.2 - spec.skill * 0.14 - form * 0.15 + normal(0, 0.04), 0.02, 0.4);
+      const smokesMissed = Math.min(smokesThrown, Math.round(smokesThrown * missRate));
+      const flashesThrown = Math.max(0, Math.round(totalRounds * utilRate * 0.7 + normal(0, 1.4)));
+      const teammatesFlashed = Math.max(
+        0,
+        Math.round(flashesThrown * clamp(0.1 - spec.skill * 0.06 + normal(0, 0.03), 0.01, 0.25)),
+      );
       lines.push({
         playerId: pid,
         kills,
@@ -526,10 +540,15 @@ function playMap(a: Ctx, b: Ctx, map: MapName, dateMs: number): MapResult {
         headshots: Math.round(kills * hsPct),
         adr,
         ttkMs: ttk,
+        ttfsMs: ttfs,
         rating: Math.round(rating * 100) / 100,
         entriesA,
         entriesB,
         entryWins,
+        smokesThrown,
+        smokesMissed,
+        flashesThrown,
+        teammatesFlashed,
       });
     }
   }

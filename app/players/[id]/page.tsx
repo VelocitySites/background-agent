@@ -43,12 +43,22 @@ export default function PlayerPage({ params }: { params: { id: string } }) {
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">{player.nickname}</h1>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="Rating" value={num(o.rating)} sub={`${o.mapsPlayed} maps`} />
         <StatCard label="K/D" value={num(o.kd)} sub={`${o.kills} K / ${o.deaths} D`} />
         <StatCard label="ADR" value={o.adr.toFixed(1)} />
         <StatCard label="Headshot %" value={pct(o.hsPct, 1)} />
         <StatCard label="Time to kill" value={`${Math.round(o.ttkMs)}ms`} sub="avg won-duel conversion" />
+        <StatCard
+          label="Time to first shot"
+          value={`${(o.ttfsMs / 1000).toFixed(1)}s`}
+          sub="avg from round start"
+        />
+        <StatCard
+          label="Smoke accuracy"
+          value={pct(1 - o.smokeMissRate, 1)}
+          sub={`${o.smokesMissed}/${o.smokesThrown} missed · ${o.teammatesFlashed} team-flashed`}
+        />
         <StatCard
           label="Entry success"
           value={o.entryAttempts > 0 ? pct(o.entryWinRate) : "—"}

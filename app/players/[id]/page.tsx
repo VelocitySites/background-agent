@@ -1,0 +1,168 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import clsx from "clsx";
+import { dataset, getTeam } from "@/lib/data";
+import { MAP_LABELS, MAPS } from "@/lib/types";
+import { playerProfile } from "@/lib/analytics/players";
+import { playerRatingTrend } from "@/lib/analytics/trends";
+import TrendBadge from "@/components/TrendBadge";
+import Sparkline from "@/components/Sparkline";
+import { pct, num, signed, signedPct, signedMs } from "@/lib/format";
+
+export function generateStaticParams() {
+  return dataset.players.map((p) => ({ id: p.id }));
+}
+
+function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="card p-4">
+      <p className="stat-label">{label}</p>
+      <p className="mt-1 font-mono text-2xl font-semibold text-white">{value}</p>
+      {sub && <p className="mt-0.5 text-[11px] text-slate-500">{sub}</p>}
+    </div>
+  );
+}
+
+export default function PlayerPage({ params }: { params: { id: string } }) {
+  const player = dataset.players.find((p) => p.id === params.id);
+  if (!player) notFound();
+  const team = getTeam(player.teamId);
+  const prof = playerProfile(player.id);
+  const trend = playerRatingTrend(player.id);
+  const o = prof.overall;
+
+  return (
+    <div className="space-y-10">
+      <section>
+        <p className="stat-label">
+          <Link href={`/teams/${team.id}`} className="hover:text-accent">
+            {team.name}
+          </Link>{" "}
+          · {player.role}
+        </p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">{player.nickname}</h1>
+      </section>
+
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <StatCard label="Rating" value={num(o.rating)} sub={`${o.mapsPlayed} maps`} />
+        <StatCard label="K/D" value={num(o.kd)} sub={`${o.kills} K / ${o.deaths} D`} />
+        <StatCard label="ADR" value={o.adr.toFixed(1)} />
+        <StatCard label="Headshot %" value={pct(o.hsPct, 1)} />
+        <StatCard label="Time to kill" value={`${Math.round(o.ttkMs)}ms`} sub="avg won-duel conversion" />
+        <StatCard
+          label="Entry success"
+          value={o.entryAttempts > 0 ? pct(o.entryWinRate) : "—"}
+          sub={`${o.entryAttempts} attempts · ${pct(o.aShare)} A-side`}
+        />
+      </section>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-center gap-4">
+          <div>
+            <p className="stat-label">Form direction — rating per series</p>
+            <div className="mt-1 flex items-center gap-3">
+              <TrendBadge direction={trend.direction} slopePer30d={trend.slopePer30d} />
+              <span className="text-sm text-slate-400">
+                recent <span className="font-mono text-white">{num(trend.recentAvg)}</span> vs window avg{" "}
+                <span className="font-mono text-white">{num(trend.baselineAvg)}</span>
+              </span>
+            </div>
+          </div>
+          <div className="ml-auto">
+            <Sparkline
+              points={trend.points}
+              baseline={trend.baselineAvg}
+              width={420}
+              height={72}
+              color={trend.direction === "down" ? "#f87171" : trend.direction === "up" ? "#34d399" : "#94a3b8"}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-1 text-lg font-bold text-white">Map-by-map performance</h2>
+        <p className="mb-3 text-sm text-slate-500">
+          Deltas are vs this player&apos;s own all-map baseline — the &quot;map-change
+          difference&quot; in HS%, time-to-kill and output.
+        </p>
+        <div className="card overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>Map</th>
+                <th className="text-right">Maps</th>
+                <th className="text-right">Rating</th>
+                <th className="text-right">Δ rating</th>
+                <th className="text-right">HS%</th>
+                <th className="text-right">Δ HS</th>
+                <th className="text-right">TTK</th>
+                <th className="text-right">Δ TTK</th>
+                <th className="text-right">ADR</th>
+                <th className="text-right">K/D</th>
+                <th className="text-right">A-side entries</th>
+              </tr>
+            </thead>
+            <tbody>
+              {prof.perMap.map((m) => (
+                <tr key={m.map}>
+                  <td className="font-semibold text-white">
+                    {MAP_LABELS[m.map]}
+                    {m.map === prof.bestMap && (
+                      <span className="ml-2 text-[10px] font-bold uppercase text-up">best</span>
+                    )}
+                    {m.map === prof.worstMap && (
+                      <span className="ml-2 text-[10px] font-bold uppercase text-down">worst</span>
+                    )}
+                  </td>
+                  <td className="text-right font-mono text-slate-400">{m.mapsPlayed}</td>
+                  <td className="text-right font-mono">{num(m.rating)}</td>
+                  <td className={clsx("text-right font-mono", m.dRating >= 0 ? "text-up" : "text-down")}>
+                    {signed(m.dRating)}
+                  </td>
+                  <td className="text-right font-mono">{pct(m.hsPct, 1)}</td>
+                  <td className={clsx("text-right font-mono", m.dHsPct >= 0 ? "text-up" : "text-down")}>
+                    {signedPct(m.dHsPct)}
+                  </td>
+                  <td className="text-right font-mono">{Math.round(m.ttkMs)}ms</td>
+                  <td className={clsx("text-right font-mono", m.dTtkMs <= 0 ? "text-up" : "text-down")}>
+                    {signedMs(m.dTtkMs)}
+                  </td>
+                  <td className="text-right font-mono">{m.adr.toFixed(1)}</td>
+                  <td className="text-right font-mono">{num(m.kd)}</td>
+                  <td className="text-right font-mono">
+                    {m.entryAttempts > 0 ? pct(m.aShare) : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-white">Positions by map</h2>
+        <div className="card overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>Map</th>
+                <th>CT position</th>
+                <th>T-side job</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MAPS.map((m) => (
+                <tr key={m}>
+                  <td className="font-semibold text-white">{MAP_LABELS[m]}</td>
+                  <td className="text-slate-300">{player.ctPositions[m]}</td>
+                  <td className="text-slate-300">{player.tAssignments[m]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

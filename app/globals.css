@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-ink-950 text-slate-200 antialiased;
+  background-image: radial-gradient(1200px 500px at 70% -10%, rgba(245, 166, 35, 0.07), transparent 60%),
+    radial-gradient(900px 400px at 10% 0%, rgba(56, 130, 246, 0.05), transparent 60%);
+}
+
+.card {
+  @apply rounded-xl border border-ink-700/60 bg-ink-900/80 backdrop-blur;
+}
+
+.stat-label {
+  @apply text-[11px] uppercase tracking-wider text-slate-500 font-semibold;
+}
+
+.table-base {
+  @apply w-full text-sm;
+}
+.table-base th {
+  @apply stat-label text-left px-3 py-2 border-b border-ink-700/60 whitespace-nowrap;
+}
+.table-base td {
+  @apply px-3 py-2 border-b border-ink-800/80 whitespace-nowrap;
+}
+.table-base tr:last-child td {
+  @apply border-b-0;
+}

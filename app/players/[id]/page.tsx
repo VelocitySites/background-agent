@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import clsx from "clsx";
 import { dataset, getTeam } from "@/lib/data";
 import { MAP_LABELS, MAPS } from "@/lib/types";
-import { playerProfile } from "@/lib/analytics/players";
+import { playerLines, playerProfile } from "@/lib/analytics/players";
 import { playerRatingTrend } from "@/lib/analytics/trends";
 import { playerImpact, HOT_THRESHOLD } from "@/lib/analytics/synergy";
 import TrendBadge from "@/components/TrendBadge";
@@ -89,6 +89,61 @@ export default function PlayerPage({ params }: { params: { id: string } }) {
               color={trend.direction === "down" ? "#f87171" : trend.direction === "up" ? "#34d399" : "#94a3b8"}
             />
           </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-white">Recent maps</h2>
+        <div className="card overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Opponent</th>
+                <th>Map</th>
+                <th className="text-right">Rating</th>
+                <th className="text-right">K-D</th>
+                <th className="text-right">ADR</th>
+                <th className="text-right">HS%</th>
+                <th className="text-right">TTK</th>
+              </tr>
+            </thead>
+            <tbody>
+              {playerLines(player.id)
+                .slice(-10)
+                .reverse()
+                .map((l, i) => (
+                  <tr key={`${l.seriesId}-${l.map}-${i}`}>
+                    <td className="font-mono text-xs text-slate-500">{l.date}</td>
+                    <td>
+                      <Link
+                        href={`/teams/${l.opponentId}`}
+                        className="font-semibold text-slate-300 hover:text-accent"
+                      >
+                        {getTeam(l.opponentId).shortName}
+                      </Link>
+                    </td>
+                    <td className="text-slate-300">{MAP_LABELS[l.map]}</td>
+                    <td
+                      className={clsx(
+                        "text-right font-mono",
+                        l.line.rating >= 1.05 ? "text-up" : l.line.rating <= 0.9 ? "text-down" : "text-slate-300",
+                      )}
+                    >
+                      {num(l.line.rating)}
+                    </td>
+                    <td className="text-right font-mono">
+                      {l.line.kills}-{l.line.deaths}
+                    </td>
+                    <td className="text-right font-mono">{l.line.adr.toFixed(0)}</td>
+                    <td className="text-right font-mono">
+                      {l.line.kills > 0 ? pct(l.line.headshots / l.line.kills) : "—"}
+                    </td>
+                    <td className="text-right font-mono">{l.line.ttkMs}ms</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { dataset, getTeam, teamPlayers } from "@/lib/data";
+import { dataset, getTeam, seriesForTeam, teamPlayers } from "@/lib/data";
 import { MAPS, MAP_LABELS } from "@/lib/types";
 import { teamVetoProfile } from "@/lib/analytics/veto";
 import { teamFormTrend, playerRatingTrend } from "@/lib/analytics/trends";
@@ -110,6 +110,57 @@ export default function TeamPage({ params }: { params: { id: string } }) {
                   </tr>
                 );
               })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-white">Recent results</h2>
+        <div className="card overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th></th>
+                <th>Opponent</th>
+                <th>Maps</th>
+                <th>Event</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...seriesForTeam(team.id)]
+                .sort((x, y) => y.date.localeCompare(x.date))
+                .slice(0, 8)
+                .map((s) => {
+                  const oppId = s.teamIds[0] === team.id ? s.teamIds[1] : s.teamIds[0];
+                  const won = s.winnerId === team.id;
+                  return (
+                    <tr key={s.id}>
+                      <td className="font-mono text-xs text-slate-500">{s.date}</td>
+                      <td className={clsx("font-bold", won ? "text-up" : "text-down")}>
+                        {won ? "W" : "L"}
+                      </td>
+                      <td>
+                        <Link
+                          href={`/teams/${oppId}`}
+                          className="font-semibold text-slate-300 hover:text-accent"
+                        >
+                          {getTeam(oppId).name}
+                        </Link>
+                      </td>
+                      <td className="font-mono text-xs text-slate-400">
+                        {s.maps
+                          .map(
+                            (m) =>
+                              `${MAP_LABELS[m.map]} ${m.rounds[team.id] ?? 0}-${m.rounds[oppId] ?? 0}`,
+                          )
+                          .join(" · ")}
+                      </td>
+                      <td className="max-w-48 truncate text-xs text-slate-600">{s.event}</td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>

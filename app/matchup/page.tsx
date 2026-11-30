@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { dataset, getTeam } from "@/lib/data";
 import { MAP_LABELS } from "@/lib/types";
 import { predictSeries, type ExpectedLine } from "@/lib/analytics/predict";
+import { headToHead } from "@/lib/analytics/h2h";
 import VetoFlow from "@/components/VetoFlow";
 import Bar from "@/components/Bar";
 import { pct, num } from "@/lib/format";
@@ -70,6 +71,7 @@ export default function MatchupPage({
   const a = getTeam(aId);
   const b = getTeam(bId);
   const pred = predictSeries(aId, bId);
+  const h2h = headToHead(aId, bId);
 
   return (
     <div className="space-y-8">
@@ -144,9 +146,57 @@ export default function MatchupPage({
       </section>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <section className="lg:col-span-2">
-          <h2 className="mb-3 text-lg font-bold text-white">Predicted veto</h2>
-          <VetoFlow steps={pred.veto} />
+        <section className="space-y-6 lg:col-span-2">
+          <div>
+            <h2 className="mb-3 text-lg font-bold text-white">Predicted veto</h2>
+            <VetoFlow steps={pred.veto} />
+          </div>
+          <div>
+            <h2 className="mb-3 text-lg font-bold text-white">Head-to-head</h2>
+            {h2h.meetings.length === 0 ? (
+              <p className="card px-4 py-3 text-sm text-slate-500">
+                No meetings in the tracked window — the prediction rests on each team&apos;s
+                separate history.
+              </p>
+            ) : (
+              <div className="card p-4">
+                <p className="mb-3 text-sm">
+                  <span className="font-bold text-white">{a.shortName}</span>{" "}
+                  <span className="font-mono text-lg text-accent">
+                    {h2h.seriesWinsA}–{h2h.seriesWinsB}
+                  </span>{" "}
+                  <span className="font-bold text-white">{b.shortName}</span>{" "}
+                  <span className="text-xs text-slate-500">
+                    in {h2h.meetings.length} series (feeds the map model, shrunk by sample size)
+                  </span>
+                </p>
+                <ul className="space-y-2 text-xs">
+                  {h2h.meetings.slice(0, 6).map((m) => (
+                    <li key={m.seriesId} className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-mono text-slate-600">{m.date}</span>
+                      <span
+                        className={clsx(
+                          "font-bold",
+                          m.winnerId === aId ? "text-up" : "text-down",
+                        )}
+                      >
+                        {getTeam(m.winnerId).shortName} win
+                      </span>
+                      <span className="text-slate-500">
+                        {m.maps
+                          .map(
+                            (mm) =>
+                              `${MAP_LABELS[mm.map]} ${mm.scoreA}-${mm.scoreB}`,
+                          )
+                          .join(" · ")}
+                      </span>
+                      <span className="ml-auto truncate text-slate-600">{m.event}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </section>
 
         <section className="space-y-4 lg:col-span-3">
@@ -159,6 +209,14 @@ export default function MatchupPage({
                 <span className="text-xs text-slate-500">
                   {m.pickedBy ? `${getTeam(m.pickedBy).shortName} pick` : "decider"}
                 </span>
+                {(() => {
+                  const rec = h2h.perMap[m.map];
+                  return rec && rec.played > 0 ? (
+                    <span className="text-xs text-slate-500">
+                      · H2H {rec.winsA}-{rec.played - rec.winsA} {a.shortName}
+                    </span>
+                  ) : null;
+                })()}
                 <span className="ml-auto font-mono text-sm">
                   <span className={m.pWinA >= 0.5 ? "text-up" : "text-slate-400"}>
                     {a.shortName} {pct(m.pWinA)}

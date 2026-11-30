@@ -6,6 +6,8 @@ import { teamVetoProfile } from "@/lib/analytics/veto";
 import { teamFormTrend, playerRatingTrend } from "@/lib/analytics/trends";
 import { playerProfile } from "@/lib/analytics/players";
 import { teamMapRoles } from "@/lib/analytics/roles";
+import { teamSynergy } from "@/lib/analytics/synergy";
+import clsx from "clsx";
 import TrendBadge from "@/components/TrendBadge";
 import Sparkline from "@/components/Sparkline";
 import Bar from "@/components/Bar";
@@ -137,6 +139,79 @@ export default function TeamPage({ params }: { params: { id: string } }) {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-1 text-lg font-bold text-white">Synergy matrix</h2>
+        <p className="mb-3 max-w-3xl text-sm text-slate-500">
+          Read across: when the row player runs hot (rating well above their norm), how the team&apos;s
+          map win rate and each teammate&apos;s rating respond. Correlation over the tracked window,
+          not causation.
+        </p>
+        <div className="card overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>When hot…</th>
+                <th className="text-right">Team WR hot</th>
+                <th className="text-right">WR cold</th>
+                <th className="text-right">Swing</th>
+                {players.map((p) => (
+                  <th key={p.id} className="text-right">
+                    {p.nickname}
+                  </th>
+                ))}
+                <th className="text-right">Opp Δ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {teamSynergy(team.id).map((imp) => (
+                <tr key={imp.playerId}>
+                  <td>
+                    <Link href={`/players/${imp.playerId}`} className="font-semibold text-white hover:text-accent">
+                      {imp.nickname}
+                    </Link>
+                    {!imp.reliable && <span className="ml-1 text-[10px] text-slate-600">thin</span>}
+                  </td>
+                  <td className="text-right font-mono text-up">{pct(imp.winRateHot)}</td>
+                  <td className="text-right font-mono text-down">{pct(imp.winRateCold)}</td>
+                  <td className="text-right font-mono text-slate-200">
+                    {imp.winRateHot - imp.winRateCold >= 0 ? "+" : ""}
+                    {Math.round((imp.winRateHot - imp.winRateCold) * 100)}pp
+                  </td>
+                  {players.map((p) => {
+                    if (p.id === imp.playerId)
+                      return (
+                        <td key={p.id} className="text-right font-mono text-slate-600">
+                          —
+                        </td>
+                      );
+                    const t = imp.teammates.find((x) => x.playerId === p.id);
+                    const v = t?.liftWhenHot ?? 0;
+                    return (
+                      <td
+                        key={p.id}
+                        className={clsx("text-right font-mono", v >= 0.03 ? "text-up" : v <= -0.03 ? "text-down" : "text-slate-400")}
+                      >
+                        {v >= 0 ? "+" : ""}
+                        {v.toFixed(2)}
+                      </td>
+                    );
+                  })}
+                  <td
+                    className={clsx(
+                      "text-right font-mono",
+                      imp.oppDeltaWhenHot <= 0 ? "text-up" : "text-down",
+                    )}
+                  >
+                    {imp.oppDeltaWhenHot >= 0 ? "+" : ""}
+                    {imp.oppDeltaWhenHot.toFixed(2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

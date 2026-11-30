@@ -5,6 +5,7 @@ import { dataset, getTeam } from "@/lib/data";
 import { MAP_LABELS, MAPS } from "@/lib/types";
 import { playerProfile } from "@/lib/analytics/players";
 import { playerRatingTrend } from "@/lib/analytics/trends";
+import { playerImpact, HOT_THRESHOLD } from "@/lib/analytics/synergy";
 import TrendBadge from "@/components/TrendBadge";
 import Sparkline from "@/components/Sparkline";
 import { pct, num, signed, signedPct, signedMs } from "@/lib/format";
@@ -29,6 +30,7 @@ export default function PlayerPage({ params }: { params: { id: string } }) {
   const team = getTeam(player.teamId);
   const prof = playerProfile(player.id);
   const trend = playerRatingTrend(player.id);
+  const impact = playerImpact(player.id);
   const o = prof.overall;
 
   return (
@@ -145,6 +147,104 @@ export default function PlayerPage({ params }: { params: { id: string } }) {
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-1 text-lg font-bold text-white">Impact on the server</h2>
+        <p className="mb-3 max-w-3xl text-sm text-slate-500">
+          Maps split by whether {player.nickname} ran <span className="text-up">hot</span> (rating ≥
+          baseline +{HOT_THRESHOLD}) or <span className="text-down">cold</span> (≤ −{HOT_THRESHOLD}).
+          These are correlations over the tracked window, not causation — a hot star both creates
+          space and shares good team days.
+        </p>
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="card p-4">
+            <p className="stat-label">Team map win rate</p>
+            <div className="mt-2 space-y-1.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-up">
+                  hot <span className="text-slate-600">({impact.hotMaps} maps)</span>
+                </span>
+                <span className="font-mono text-white">{pct(impact.winRateHot)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">all maps</span>
+                <span className="font-mono text-slate-300">{pct(impact.winRateOverall)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-down">
+                  cold <span className="text-slate-600">({impact.coldMaps} maps)</span>
+                </span>
+                <span className="font-mono text-white">{pct(impact.winRateCold)}</span>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-600">
+              swing {signedPct(impact.winRateHot - impact.winRateCold, 0)}
+              {!impact.reliable && " · thin sample"}
+            </p>
+          </div>
+          <div className="card p-4">
+            <p className="stat-label">What a hot map looks like</p>
+            <ul className="mt-2 space-y-1.5 font-mono text-sm text-slate-300">
+              <li>rating {signed(impact.hotSignature.dRating)}</li>
+              <li>TTK {signedMs(impact.hotSignature.dTtkMs)}</li>
+              <li>first shot {signedMs(impact.hotSignature.dTtfsMs)}</li>
+              <li>HS {signedPct(impact.hotSignature.dHsPct)}</li>
+            </ul>
+          </div>
+          <div className="card p-4">
+            <p className="stat-label">Opponent suppression</p>
+            <div className="mt-2 space-y-1.5 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-400">opp rating vs their norm, hot</span>
+                <span className={clsx("font-mono", impact.oppDeltaWhenHot <= 0 ? "text-up" : "text-down")}>
+                  {signed(impact.oppDeltaWhenHot)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">opp rating vs their norm, cold</span>
+                <span className="font-mono text-slate-300">{signed(impact.oppDeltaWhenCold)}</span>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-slate-600">
+              negative = the other five play below their own baselines
+            </p>
+          </div>
+        </div>
+        <div className="card mt-3 overflow-x-auto">
+          <table className="table-base">
+            <thead>
+              <tr>
+                <th>Teammate</th>
+                <th className="text-right">Lift when {player.nickname} is hot</th>
+                <th className="text-right">When cold</th>
+                <th className="text-right">Swing</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...impact.teammates]
+                .sort((x, y) => y.liftWhenHot - y.liftWhenCold - (x.liftWhenHot - x.liftWhenCold))
+                .map((t) => (
+                  <tr key={t.playerId}>
+                    <td>
+                      <Link href={`/players/${t.playerId}`} className="font-semibold text-white hover:text-accent">
+                        {t.nickname}
+                      </Link>
+                    </td>
+                    <td className={clsx("text-right font-mono", t.liftWhenHot >= 0 ? "text-up" : "text-down")}>
+                      {signed(t.liftWhenHot)}
+                    </td>
+                    <td className={clsx("text-right font-mono", t.liftWhenCold >= 0 ? "text-up" : "text-down")}>
+                      {signed(t.liftWhenCold)}
+                    </td>
+                    <td className="text-right font-mono text-slate-300">
+                      {signed(t.liftWhenHot - t.liftWhenCold)}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>

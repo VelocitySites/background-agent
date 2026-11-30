@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { dataset, getTeam } from "@/lib/data";
+import { dataset, getPlayer, getTeam } from "@/lib/data";
 import { teamFormTrend } from "@/lib/analytics/trends";
 import { teamVetoProfile } from "@/lib/analytics/veto";
 import { topMovers } from "@/lib/analytics/predict";
+import { biggestSwings } from "@/lib/analytics/synergy";
 import TrendBadge from "@/components/TrendBadge";
 import { MAP_LABELS } from "@/lib/types";
 import { num } from "@/lib/format";
@@ -71,6 +72,34 @@ export default function Overview() {
               ))}
             </ul>
           </div>
+        </div>
+        <div className="card mt-4 p-4">
+          <p className="stat-label mb-2">Dependency watch — biggest hot/cold win-rate swings</p>
+          <div className="grid gap-x-6 gap-y-1.5 md:grid-cols-2">
+            {biggestSwings(8).map((s) => (
+              <div key={s.playerId} className="flex items-baseline gap-2 text-sm">
+                <Link href={`/players/${s.playerId}`} className="w-24 shrink-0 font-semibold text-white hover:text-accent">
+                  {s.nickname}
+                </Link>
+                <Link
+                  href={`/teams/${getPlayer(s.playerId).teamId}`}
+                  className="w-12 shrink-0 font-mono text-xs text-slate-500 hover:text-slate-300"
+                >
+                  {getTeam(getPlayer(s.playerId).teamId).shortName}
+                </Link>
+                <span className="text-xs text-slate-400">
+                  win <span className="font-mono text-up">{Math.round(s.winRateHot * 100)}%</span> hot ·{" "}
+                  <span className="font-mono text-down">{Math.round(s.winRateCold * 100)}%</span> cold
+                </span>
+                <span className="ml-auto font-mono text-xs font-semibold text-accent">
+                  {Math.round(s.swing * 100)}pp
+                </span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-slate-600">
+            How strongly a team&apos;s map results track one player outperforming vs underperforming his baseline.
+          </p>
         </div>
       </section>
 

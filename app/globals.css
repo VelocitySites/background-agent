@@ -14,23 +14,27 @@ body {
     radial-gradient(900px 400px at 10% 0%, rgba(56, 130, 246, 0.05), transparent 60%);
 }
 
-.card {
-  @apply rounded-xl border border-ink-700/60 bg-ink-900/80 backdrop-blur;
-}
+@layer components {
+  .card {
+    @apply rounded-xl border border-ink-700/60 bg-ink-900/80 backdrop-blur;
+  }
 
-.stat-label {
-  @apply text-[11px] uppercase tracking-wider text-slate-500 font-semibold;
-}
+  .stat-label {
+    @apply text-[11px] uppercase tracking-wider text-slate-500 font-semibold;
+  }
 
-.table-base {
-  @apply w-full text-sm;
-}
-.table-base th {
-  @apply stat-label text-left px-3 py-2 border-b border-ink-700/60 whitespace-nowrap;
-}
-.table-base td {
-  @apply px-3 py-2 border-b border-ink-800/80 whitespace-nowrap;
-}
-.table-base tr:last-child td {
-  @apply border-b-0;
+  .table-base {
+    @apply w-full text-sm;
+  }
+  /* :where() keeps specificity at class level, and the components layer sits
+     before utilities, so alignment utilities on th (e.g. text-right) win. */
+  .table-base :where(th) {
+    @apply stat-label text-left px-3 py-2 border-b border-ink-700/60 whitespace-nowrap;
+  }
+  .table-base td {
+    @apply px-3 py-2 border-b border-ink-800/80 whitespace-nowrap;
+  }
+  .table-base tr:last-child td {
+    @apply border-b-0;
+  }
 }

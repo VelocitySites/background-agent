@@ -70,6 +70,18 @@ export interface PlayerBaseline {
   flashesPerRound: number;
   /** Share of the team's opening attempts on this map (drives sim + display). */
   openingShare: number;
+  /** Historical hot/cold spillover profile (see lib/analytics/synergy.ts). */
+  impact: {
+    winRateHot: number;
+    winRateCold: number;
+    winRateOverall: number;
+    hotMaps: number;
+    coldMaps: number;
+    reliable: boolean;
+    /** Teammate with the largest rating lift when this player runs hot. */
+    topTeammate: { nickname: string; lift: number } | null;
+    oppDeltaWhenHot: number;
+  };
 }
 
 export interface TeamLiveBaseline {

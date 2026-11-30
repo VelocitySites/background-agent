@@ -21,6 +21,14 @@ form direction, veto/map-pool modelling, per-map role tracking and BO3 series pr
   (ban/pick frequencies, strengths), then per predicted map computes a win probability from
   historical map strength + current per-player form, yielding 2-0 / 2-1 / 1-2 / 0-2
   probabilities and projected per-player stat lines (rating, kills, HS%, TTK) on each map.
+- **Synergies & spillover** — maps are split by whether a player ran *hot* or *cold* vs his
+  own baseline (rating ±0.12, with the TTK/TTFS/HS% signature of hot maps shown). From that:
+  team win rate hot vs cold (dependency), each teammate's rating lift when he's hot (5×5
+  synergy matrix per team), and opponent suppression (how far the other five fall below
+  their own baselines). The live tracker's *synergy watch* applies the same profiles in
+  real time: when someone is running above/below normal mid-map, it shows what that has
+  historically meant for his team's win rate, his best-coupled teammate and the opponents.
+  All of it labelled for what it is — correlation over the window, not causation.
 - **Live tracking** (`/live`) — round-by-round in-map analysis: time to first shot, time to
   kill, HS%, missed smokes/team flashes and per-player performance-vs-normal deltas against
   pre-match baselines, feeding a live map win probability (race-to-13 DP over a per-round

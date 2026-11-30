@@ -4,6 +4,7 @@ import { playerProfile } from "@/lib/analytics/players";
 import { formAdjustment, playerRatingTrend } from "@/lib/analytics/trends";
 import { teamVetoProfile } from "@/lib/analytics/veto";
 import { buildTeamCtx, mapWinProbability } from "@/lib/analytics/predict";
+import { playerImpact } from "@/lib/analytics/synergy";
 import type { LiveBaselinePack, PlayerBaseline, TeamLiveBaseline } from "./types";
 
 const EXPECTED_ROUNDS = 22;
@@ -33,6 +34,9 @@ function teamBaseline(teamId: string, map: MapName): TeamLiveBaseline {
       (pm ? pm[key] * w : 0) + prof.overall[key] * (pm ? 1 - w : 1);
     const fAdj = formAdjustment(playerRatingTrend(p.id));
     const entryAttempts = pm?.entryAttempts ?? prof.overall.entryAttempts;
+    const imp = playerImpact(p.id);
+    const topTeammate =
+      [...imp.teammates].sort((x, y) => y.liftWhenHot - x.liftWhenHot)[0] ?? null;
     return {
       playerId: p.id,
       nickname: p.nickname,
@@ -60,6 +64,19 @@ function teamBaseline(teamId: string, map: MapName): TeamLiveBaseline {
         prof.overall.mapsPlayed > 0
           ? prof.overall.flashesThrown / (prof.overall.mapsPlayed * EXPECTED_ROUNDS)
           : 0.3,
+      impact: {
+        winRateHot: imp.winRateHot,
+        winRateCold: imp.winRateCold,
+        winRateOverall: imp.winRateOverall,
+        hotMaps: imp.hotMaps,
+        coldMaps: imp.coldMaps,
+        reliable: imp.reliable,
+        topTeammate:
+          topTeammate && topTeammate.liftWhenHot > 0.02
+            ? { nickname: topTeammate.nickname, lift: topTeammate.liftWhenHot }
+            : null,
+        oppDeltaWhenHot: imp.oppDeltaWhenHot,
+      },
       entryAttempts,
     };
   });

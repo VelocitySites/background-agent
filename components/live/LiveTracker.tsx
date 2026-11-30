@@ -127,6 +127,75 @@ function FactorBar({ label, value, hint }: { label: string; value: number; hint:
   );
 }
 
+const WATCH_THRESHOLD = 0.15;
+const WATCH_MIN_ROUNDS = 5;
+
+function SynergyWatch({
+  pack,
+  viewsA,
+  viewsB,
+  rounds,
+}: {
+  pack: LiveBaselinePack;
+  viewsA: LivePlayerView[];
+  viewsB: LivePlayerView[];
+  rounds: number;
+}) {
+  if (rounds < WATCH_MIN_ROUNDS) return null;
+  const entries: Array<{ v: LivePlayerView; teamShort: string; hot: boolean }> = [];
+  for (const [views, team] of [
+    [viewsA, pack.teamA],
+    [viewsB, pack.teamB],
+  ] as const) {
+    for (const v of views) {
+      if (v.dRating >= WATCH_THRESHOLD) entries.push({ v, teamShort: team.shortName, hot: true });
+      else if (v.dRating <= -WATCH_THRESHOLD) entries.push({ v, teamShort: team.shortName, hot: false });
+    }
+  }
+  if (entries.length === 0) return null;
+  entries.sort((x, y) => Math.abs(y.v.dRating) - Math.abs(x.v.dRating));
+  const baseOf = (id: string) =>
+    [...pack.teamA.players, ...pack.teamB.players].find((p) => p.playerId === id)!;
+  return (
+    <div className="card p-4">
+      <p className="stat-label mb-2">Synergy watch — what over/under-performance has meant historically</p>
+      <ul className="space-y-2">
+        {entries.slice(0, 4).map(({ v, teamShort, hot }) => {
+          const imp = baseOf(v.playerId).impact;
+          const wr = hot ? imp.winRateHot : imp.winRateCold;
+          const n = hot ? imp.hotMaps : imp.coldMaps;
+          return (
+            <li key={v.playerId} className="flex flex-wrap items-baseline gap-x-2 text-sm">
+              <span className={clsx("font-bold", hot ? "text-up" : "text-down")}>
+                {hot ? "▲" : "▼"} {v.nickname}
+              </span>
+              <span className="font-mono text-xs text-slate-400">
+                {v.dRating >= 0 ? "+" : ""}
+                {v.dRating.toFixed(2)} vs normal
+              </span>
+              <span className="text-xs text-slate-400">
+                — {teamShort} historically win {pct(wr)} of his {hot ? "hot" : "cold"} maps
+                <span className="text-slate-600"> ({n} maps, {pct(imp.winRateOverall)} overall)</span>
+                {hot && imp.topTeammate && (
+                  <>
+                    ; {imp.topTeammate.nickname} usually lifts +{imp.topTeammate.lift.toFixed(2)}
+                  </>
+                )}
+                {hot && imp.oppDeltaWhenHot < -0.02 && (
+                  <>
+                    ; opponents drop {imp.oppDeltaWhenHot.toFixed(2)}
+                  </>
+                )}
+                {!imp.reliable && <span className="text-slate-600"> · thin sample</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 export default function LiveTracker({ pack, seed }: { pack: LiveBaselinePack; seed: number }) {
   const simRef = useRef<LiveMatchSimulator | null>(null);
   const [tick, setTick] = useState(0);
@@ -286,6 +355,8 @@ export default function LiveTracker({ pack, seed }: { pack: LiveBaselinePack; se
           </p>
         </div>
       </div>
+
+      <SynergyWatch pack={pack} viewsA={viewsA} viewsB={viewsB} rounds={sim.state.rounds.length} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {[

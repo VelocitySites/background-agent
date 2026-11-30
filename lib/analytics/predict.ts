@@ -1,5 +1,6 @@
 import { dataset, getTeam, teamPlayers } from "@/lib/data";
 import type { MapName } from "@/lib/types";
+import { headToHead, h2hMapShift, type H2HSummary } from "./h2h";
 import { playerLines, playerProfile, type PlayerProfile } from "./players";
 import { computeTrend, formAdjustment, playerRatingTrend, type Trend } from "./trends";
 import { predictVeto, teamVetoProfile, type PredictedVetoStep } from "./veto";
@@ -105,12 +106,13 @@ function expectedLines(ctx: TeamCtx, map: MapName): ExpectedLine[] {
   });
 }
 
-export function mapWinProbability(a: TeamCtx, b: TeamCtx, map: MapName): number {
+export function mapWinProbability(a: TeamCtx, b: TeamCtx, map: MapName, h2h?: H2HSummary): number {
   const histA = a.veto.maps[map].strength;
   const histB = b.veto.maps[map].strength;
   const ratingA = teamMapRating(a, map);
   const ratingB = teamMapRating(b, map);
-  const x = (histA - histB) * 3.2 + (ratingA - ratingB) * 3.8;
+  const summary = h2h ?? headToHead(a.id, b.id);
+  const x = (histA - histB) * 3.2 + (ratingA - ratingB) * 3.8 + h2hMapShift(summary, map);
   return logistic(x);
 }
 
@@ -119,13 +121,14 @@ export function predictSeries(teamAId: string, teamBId: string): SeriesPredictio
   getTeam(teamBId);
   const a = buildTeamCtx(teamAId);
   const b = buildTeamCtx(teamBId);
+  const h2h = headToHead(teamAId, teamBId);
   const veto = predictVeto(teamAId, teamBId);
   const playedSteps = veto.filter((v) => v.kind === "pick" || v.kind === "decider");
 
   const maps: MapPrediction[] = playedSteps.map((step) => ({
     map: step.map,
     pickedBy: step.kind === "pick" ? step.teamId : null,
-    pWinA: mapWinProbability(a, b, step.map),
+    pWinA: mapWinProbability(a, b, step.map, h2h),
     linesA: expectedLines(a, step.map),
     linesB: expectedLines(b, step.map),
   }));

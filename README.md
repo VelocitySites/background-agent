@@ -1,548 +1,83 @@
-# Revolution Commerce
-
-> A story-driven e-commerce experience where every purchase connects you to our mission and people.
-
-## Vision
-
-This isn't just a clothing store—it's an immersive journey into who we are, why we exist, and the people behind every stitch. Customers don't just buy clothes; they become part of our story.
-
----
-
-## Core Experiences
-
-### 1. The Onboarding Journey (First-Time Visitors)
-
-A cinematic, scrollable introduction that immerses visitors in our world:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  ┌─────────┐                                      ┌─────────┐  │
-│  │         │                                      │         │  │
-│  │  MODEL  │         "Welcome to [Brand]"         │  MODEL  │  │
-│  │  LEFT   │                                      │  RIGHT  │  │
-│  │         │       Our story begins here...       │         │  │
-│  │ Outfit  │                                      │ Outfit  │  │
-│  │   #1    │              [scroll]                │   #1    │  │
-│  └─────────┘                                      └─────────┘  │
-│                                                                 │
-│  ▼ Scroll to continue ▼                                        │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-**Scroll Sections:**
-1. **Hero** - Brand name + tagline with flanking models
-2. **Origin Story** - Why we started, parallax text with ambient visuals
-3. **Our Mission** - What we stand for, with team preview
-4. **The Craft** - How we make our clothes, close-up details
-5. **Meet the People** - Quick intro to team members
-6. **Enter the Shop** - Transition into main experience
-
-**Design Notes:**
-- Models on sides wear complete purchasable outfits
-- Each scroll section reveals new outfits on the models
-- Subtle click hints on model clothing items
-- Progress indicator showing journey position
-- Skip option for returning visitors
-
----
-
-### 2. The Shopping Experience (Model-Centric)
-
-Instead of traditional product grids, customers shop through models:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  [Logo]    SHOP    ABOUT US    YOUR LOOK    CART               │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│           ┌─────────────────────────────────┐                   │
-│    ┌──┐   │                                 │   ┌──┐            │
-│    │▼ │   │                                 │   │▼ │            │
-│    │  │   │                                 │   │  │            │
-│    │H │   │         MAIN MODEL              │   │J │            │
-│    │A │   │                                 │   │A │            │
-│    │T │   │    (Your photo or default)      │   │C │            │
-│    │  │   │                                 │   │K │            │
-│    │☰ │   │         Full outfit shown       │   │E │            │
-│    └──┘   │                                 │   │T │            │
-│           │                                 │   │  │            │
-│    ┌──┐   │                                 │   │☰ │            │
-│    │▼ │   │                                 │   └──┘            │
-│    │  │   │                                 │                   │
-│    │P │   └─────────────────────────────────┘   ┌──┐            │
-│    │A │                                         │▼ │            │
-│    │N │   ┌──────────────────────────────┐      │  │            │
-│    │T │   │ ☰ More options (fading)      │      │S │            │
-│    │S │   └──────────────────────────────┘      │H │            │
-│    │  │                                         │O │            │
-│    │☰ │                                         │E │            │
-│    └──┘                                         │S │            │
-│                                                 │  │            │
-│                                                 │☰ │            │
-│                                                 └──┘            │
-└─────────────────────────────────────────────────────────────────┘
-
-Legend: ▼ = dropdown selector   ☰ = more options (fades on idle)
-```
-
-**Interaction Behavior:**
-- Selection menus appear on hover/tap, fade after 2-3 seconds of inactivity
-- Dropdowns show alternative items for each clothing category
-- Real-time outfit preview as selections change
-- Each item shows price, name, and "Add to Cart" option
-- Smooth transitions between clothing changes
-
----
-
-### 3. Virtual Try-On ("Be The Model")
-
-Users upload their photo to become the model:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     "BE THE MODEL"                              │
-│                                                                 │
-│   ┌───────────────────────────────────────────────────────┐     │
-│   │                                                       │     │
-│   │      [Upload your photo]                              │     │
-│   │                                                       │     │
-│   │      • Front-facing photo works best                  │     │
-│   │      • Good lighting recommended                      │     │
-│   │      • We'll show you in any outfit                   │     │
-│   │                                                       │     │
-│   │      [📷 Take Photo]    [📁 Upload]                   │     │
-│   │                                                       │     │
-│   └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│   Privacy: Your photos are processed locally and never stored  │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-**Technical Approach:**
-- AI-powered virtual try-on (integration with try-on APIs or on-device ML)
-- Privacy-first: client-side processing when possible
-- Fallback to professional model if try-on unavailable
-- Save "My Look" for future visits
-
----
-
-### 4. About Us / Team Page (Lando Norris Style)
-
-Inspired by landonorris.com - personal, visual, human:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        WHO WE ARE                               │
-│                                                                 │
-│  "Every person here has a story. Every story shapes our brand."│
-│                                                                 │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌───────────────────────────────────────────────────────────┐  │
-│  │                                                           │  │
-│  │     [FULL SCREEN TEAM MEMBER PHOTO]                       │  │
-│  │                                                           │  │
-│  │     Sarah Chen                                            │  │
-│  │     Founder & Creative Director                           │  │
-│  │                                                           │  │
-│  │     "I started this company in my garage with            │  │
-│  │      a sewing machine and a dream..."                     │  │
-│  │                                                           │  │
-│  │     ▼ Read more                                           │  │
-│  │                                                           │  │
-│  └───────────────────────────────────────────────────────────┘  │
-│                                                                 │
-│  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐       │
-│  │     │ │     │ │     │ │     │ │     │ │     │ │     │       │
-│  │ CEO │ │ CTO │ │ DEV │ │ DES │ │ MKT │ │ OPS │ │ JAN │       │
-│  │     │ │     │ │     │ │     │ │     │ │     │ │     │       │
-│  └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘ └─────┘       │
-│                                                                 │
-│  ← Team Member Navigation →                                    │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-**Bio Page Features (per team member):**
-- Full-screen hero image with parallax
-- Personal quote/tagline
-- Story in their own words
-- Fun facts / interests
-- Role in the company
-- Gallery of candid moments
-- Social links (optional)
-- Smooth scroll to next team member
-- "Yes, even the janitor gets a page"
-
----
-
-## Technical Architecture
-
-### Tech Stack
-
-```
-Frontend:
-├── Next.js 14 (App Router)
-├── TypeScript
-├── Tailwind CSS
-├── Framer Motion (animations)
-├── GSAP (scroll animations)
-├── Three.js (optional 3D elements)
-└── React Query (data fetching)
-
-Backend:
-├── Next.js API Routes
-├── Prisma (ORM)
-├── PostgreSQL (database)
-└── Stripe (payments)
-
-AI/ML:
-├── Virtual Try-On API (TBD)
-├── Background removal
-└── Image processing
-
-Infrastructure:
-├── Vercel (hosting)
-├── Cloudinary (image management)
-├── Sentry (error tracking)
-└── Analytics
-```
-
-### Project Structure
-
-```
-/
-├── app/
-│   ├── (onboarding)/
-│   │   └── welcome/
-│   │       └── page.tsx          # First-time visitor intro
-│   │
-│   ├── (main)/
-│   │   ├── layout.tsx            # Main app layout with nav
-│   │   ├── page.tsx              # Shop home (model view)
-│   │   ├── shop/
-│   │   │   ├── page.tsx          # Browse all outfits
-│   │   │   └── [category]/
-│   │   │       └── page.tsx      # Category view
-│   │   │
-│   │   ├── try-on/
-│   │   │   └── page.tsx          # Virtual try-on experience
-│   │   │
-│   │   ├── about/
-│   │   │   ├── page.tsx          # Team overview
-│   │   │   └── [member]/
-│   │   │       └── page.tsx      # Individual bio pages
-│   │   │
-│   │   ├── cart/
-│   │   │   └── page.tsx          # Shopping cart
-│   │   │
-│   │   └── checkout/
-│   │       └── page.tsx          # Checkout flow
-│   │
-│   ├── api/
-│   │   ├── products/
-│   │   ├── team/
-│   │   ├── try-on/
-│   │   └── checkout/
-│   │
-│   ├── layout.tsx
-│   └── globals.css
-│
-├── components/
-│   ├── onboarding/
-│   │   ├── ScrollSection.tsx
-│   │   ├── ModelDisplay.tsx
-│   │   ├── StoryText.tsx
-│   │   └── ProgressIndicator.tsx
-│   │
-│   ├── shop/
-│   │   ├── ModelViewer.tsx
-│   │   ├── ClothingSelector.tsx
-│   │   ├── FadingMenu.tsx
-│   │   ├── OutfitPreview.tsx
-│   │   └── AddToCart.tsx
-│   │
-│   ├── try-on/
-│   │   ├── PhotoUpload.tsx
-│   │   ├── TryOnPreview.tsx
-│   │   └── PrivacyNotice.tsx
-│   │
-│   ├── about/
-│   │   ├── TeamMemberCard.tsx
-│   │   ├── BioHero.tsx
-│   │   ├── PersonalStory.tsx
-│   │   └── TeamNavigation.tsx
-│   │
-│   └── ui/
-│       ├── Button.tsx
-│       ├── Navbar.tsx
-│       ├── Footer.tsx
-│       └── ... (common components)
-│
-├── lib/
-│   ├── db.ts
-│   ├── stripe.ts
-│   ├── try-on.ts
-│   └── utils.ts
-│
-├── hooks/
-│   ├── useScrollProgress.ts
-│   ├── useFadeOnIdle.ts
-│   ├── useFirstVisit.ts
-│   └── useVirtualTryOn.ts
-│
-├── types/
-│   ├── product.ts
-│   ├── team.ts
-│   └── cart.ts
-│
-├── prisma/
-│   └── schema.prisma
-│
-├── public/
-│   ├── images/
-│   │   ├── models/
-│   │   ├── products/
-│   │   └── team/
-│   └── ...
-│
-└── content/
-    ├── story.md                  # Brand story content
-    └── team/
-        ├── founder.md
-        ├── cto.md
-        └── ...
-```
-
----
-
-## Data Models
-
-### Product Schema
-
-```prisma
-model Product {
-  id          String   @id @default(cuid())
-  name        String
-  description String
-  price       Float
-  category    Category @relation(fields: [categoryId], references: [id])
-  categoryId  String
-  images      Image[]
-  variants    Variant[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model Category {
-  id       String    @id @default(cuid())
-  name     String    // "Hats", "Jackets", "Pants", "Shoes", etc.
-  slot     String    // "head", "top", "bottom", "feet"
-  products Product[]
-}
-
-model Variant {
-  id        String  @id @default(cuid())
-  productId String
-  product   Product @relation(fields: [productId], references: [id])
-  size      String
-  color     String
-  stock     Int
-  sku       String  @unique
-}
-
-model Image {
-  id        String  @id @default(cuid())
-  url       String
-  alt       String
-  type      String  // "product", "model", "lifestyle"
-  productId String?
-  product   Product? @relation(fields: [productId], references: [id])
-}
-```
-
-### Team Member Schema
-
-```prisma
-model TeamMember {
-  id          String   @id @default(cuid())
-  name        String
-  role        String
-  title       String
-  quote       String
-  bio         String   @db.Text
-  funFacts    String[] 
-  heroImage   String
-  gallery     String[]
-  socialLinks Json?
-  order       Int      // Display order
-  joinedAt    DateTime
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-```
-
----
-
-## Key Features Deep Dive
-
-### 1. Fading Selection Menus
-
-```typescript
-// hooks/useFadeOnIdle.ts
-export function useFadeOnIdle(timeout = 2000) {
-  const [isVisible, setIsVisible] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout>();
-
-  const show = () => {
-    setIsVisible(true);
-    clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => {
-      setIsVisible(false);
-    }, timeout);
-  };
-
-  const hide = () => {
-    clearTimeout(timeoutRef.current);
-    setIsVisible(false);
-  };
-
-  return { isVisible, show, hide };
-}
-```
-
-### 2. First Visit Detection
-
-```typescript
-// hooks/useFirstVisit.ts
-export function useFirstVisit() {
-  const [isFirstVisit, setIsFirstVisit] = useState(true);
-  
-  useEffect(() => {
-    const visited = localStorage.getItem('hasVisited');
-    if (visited) {
-      setIsFirstVisit(false);
-    }
-  }, []);
-
-  const markVisited = () => {
-    localStorage.setItem('hasVisited', 'true');
-    setIsFirstVisit(false);
-  };
-
-  return { isFirstVisit, markVisited };
-}
-```
-
-### 3. Scroll Progress for Onboarding
-
-```typescript
-// hooks/useScrollProgress.ts
-export function useScrollProgress() {
-  const [progress, setProgress] = useState(0);
-  const [currentSection, setCurrentSection] = useState(0);
-  
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = scrollTop / docHeight;
-      setProgress(progress);
-      
-      // Calculate current section based on scroll position
-      const sections = document.querySelectorAll('[data-section]');
-      sections.forEach((section, index) => {
-        const rect = section.getBoundingClientRect();
-        if (rect.top <= window.innerHeight / 2) {
-          setCurrentSection(index);
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  return { progress, currentSection };
-}
-```
-
----
-
-## Implementation Phases
-
-### Phase 1: Foundation
-- [ ] Project setup (Next.js, TypeScript, Tailwind)
-- [ ] Database schema and setup
-- [ ] Basic UI components
-- [ ] Navigation structure
-- [ ] Static team member pages
-
-### Phase 2: Onboarding Experience
-- [ ] Scrollable intro sections
-- [ ] Parallax effects and animations
-- [ ] Model display component
-- [ ] First-visit detection
-- [ ] Progress indicator
-
-### Phase 3: Shop Experience
-- [ ] Model-centric shopping view
-- [ ] Clothing category system
-- [ ] Fading selection menus
-- [ ] Product switching/preview
-- [ ] Shopping cart
-
-### Phase 4: Virtual Try-On
-- [ ] Photo upload interface
-- [ ] Try-on API integration
-- [ ] Privacy-first processing
-- [ ] Save/share looks
-
-### Phase 5: Checkout & Polish
-- [ ] Stripe integration
-- [ ] Order management
-- [ ] Email notifications
-- [ ] Performance optimization
-- [ ] Accessibility audit
-
----
-
-## Design Principles
-
-1. **Story First** - Every element tells part of our story
-2. **Human Connection** - Real people, real stories, real impact
-3. **Intuitive Discovery** - The UI fades away; the experience remains
-4. **Privacy Respected** - User data handled with care and transparency
-5. **Inclusive Design** - Accessible to all, welcoming to everyone
-
----
-
-## Getting Started
+# MajorScope — CS2 Major Analytics & Prediction
+
+Analytics dashboard for the **PGL Singapore Major 2026**: map-specific player performance,
+form direction, veto/map-pool modelling, per-map role tracking and BO3 series prediction.
+
+## What it answers
+
+- **Player stats with map-change differences** — headshot %, time-to-kill (avg won-duel
+  conversion, ms), ADR, K/D and rating per player, broken out per map with deltas vs the
+  player's own all-map baseline (e.g. how donk's HS% and TTK shift from Mirage to Nuke).
+- **Directionality** — per-series rating time series over the tracked window with an OLS
+  slope per 30 days, classified as trending **up / down / flat**; team-level round-share
+  form trends; a league-wide "form watch" board of risers and fallers.
+- **Map pools & vetoes** — per-team pick/ban/first-ban rates and win rates per map.
+  **Permaban detection** flags maps a team first-bans in ≥60% of series (the "we don't
+  practice this map" tell, e.g. FaZe never playing Ancient).
+- **Who plays where** — per map, each player's scouted CT position (e.g. *B anchor* on
+  Mirage) and T-side job, plus observed entry behaviour from the data: share of the team's
+  opening attempts, A/B-site split, and entry success rate.
+- **Series prediction** — simulates the full BO3 veto from both teams' historical habits
+  (ban/pick frequencies, strengths), then per predicted map computes a win probability from
+  historical map strength + current per-player form, yielding 2-0 / 2-1 / 1-2 / 0-2
+  probabilities and projected per-player stat lines (rating, kills, HS%, TTK) on each map.
+- **Synergies & spillover** — maps are split by whether a player ran *hot* or *cold* vs his
+  own baseline (rating ±0.12, with the TTK/TTFS/HS% signature of hot maps shown). From that:
+  team win rate hot vs cold (dependency), each teammate's rating lift when he's hot (5×5
+  synergy matrix per team), and opponent suppression (how far the other five fall below
+  their own baselines). The live tracker's *synergy watch* applies the same profiles in
+  real time: when someone is running above/below normal mid-map, it shows what that has
+  historically meant for his team's win rate, his best-coupled teammate and the opponents.
+  All of it labelled for what it is — correlation over the window, not causation.
+- **Live tracking** (`/live`) — round-by-round in-map analysis: time to first shot, time to
+  kill, HS%, missed smokes/team flashes and per-player performance-vs-normal deltas against
+  pre-match baselines, feeding a live map win probability (race-to-13 DP over a per-round
+  probability shifted by performance, opening-duel, economy and utility-discipline factors).
+  Driven by a seeded replayable simulator behind a feed-agnostic `LiveRound` contract — see
+  `docs/live-ingestion.md` for wiring CS2 Game State Integration or demo parsing instead.
+
+## Pages
+
+| Route | Content |
+| --- | --- |
+| `/` | Event overview: team grid with form + permabans, risers/fallers, dependency watch |
+| `/players` | Sortable all-player index (rating, K/D, HS%, TTK, TTFS, form) |
+| `/teams/[id]` | Map pool, permaban callout, recent results, synergy matrix, "who plays where" |
+| `/players/[id]` | Stat cards, trend chart, recent maps, map-by-map deltas, impact/synergy |
+| `/matchup?a=&b=` | Full BO3 prediction: veto walk-through, H2H history, map win probs, lines |
+| `/live?a=&b=&map=&seed=` | Live tracker: win-prob chart, model factors, live-vs-normal tiles |
+| `/maps` | League map meta: play/pick/ban volume, strongest teams, permabanners |
+
+## Data
+
+The bundled dataset (`data/dataset.json`, regenerate with `npm run generate-data`) is a
+**seeded, deterministic simulation** of ~3 months (Sep–Nov 2026) of tier-1 results for the
+16 attending teams — live HLTV scraping is Cloudflare-gated, so the app ships with
+realistic sample data instead. Crucially, **every number in the UI is derived from
+match-level records** (series, vetoes, per-map box scores defined in `lib/types.ts`), not
+hard-coded aggregates: permabans are detected from veto logs, trends are regressed from
+dated series, projections blend per-map samples with shrinkage. To go live, replace the
+generator with an ingestion pipeline (HLTV / bo3.gg / demo parsing) that emits the same
+`Dataset` shape — the analytics and UI need no changes.
+
+## Model notes
+
+- **Shrinkage**: per-map player stats are blended toward the player's overall baseline with
+  weight `n/(n+4)`; team map win rates toward 50% with a 4-map prior — small samples don't scream.
+- **Veto simulation**: standard BO3 order (A ban, B ban, A pick, B pick, B ban, A ban,
+  decider). Each step scores remaining maps from the acting team's first-ban/ban/pick rates
+  and both teams' map strengths; softmax yields the per-step confidence shown in the UI.
+- **Map win probability**: logistic over the difference of (historical map strength,
+  form-adjusted average team rating on that map), plus a head-to-head shift shrunk by
+  sample size (`n/(n+4)`, capped) so two lopsided meetings nudge rather than dominate.
+- **Form adjustment**: 60% of (recent 5-series average − window average), applied to
+  projected rating/ADR/TTK.
+
+## Run
 
 ```bash
-# Install dependencies
 npm install
-
-# Set up environment variables
-cp .env.example .env.local
-
-# Run database migrations
-npx prisma migrate dev
-
-# Start development server
-npm run dev
+npm run generate-data   # optional; dataset is committed
+npm run dev             # http://localhost:3000
+npm run typecheck && npm run build
 ```
-
----
-
-## Next Steps
-
-1. Review this framework and provide feedback
-2. Define brand identity (name, colors, typography)
-3. Gather initial content (story, team bios, product images)
-4. Begin Phase 1 implementation
-
----
-
-*Built with passion. Worn with purpose.*

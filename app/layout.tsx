@@ -1,36 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import Nav from "@/components/Nav";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-});
-
 export const metadata: Metadata = {
-  title: "Revolution Commerce | Wear the Story",
+  title: "MajorScope — PGL Singapore Major 2026 Analytics",
   description:
-    "A story-driven e-commerce experience where every purchase connects you to our mission and people.",
-  openGraph: {
-    title: "Revolution Commerce",
-    description: "Wear the Story. Join the Movement.",
-    type: "website",
-  },
+    "CS2 pro-stat analytics for the PGL Singapore Major 2026: map-specific player performance, form trends, veto modelling and series predictions.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
-      <body className="font-sans">{children}</body>
+    <html lang="en">
+      <body className="min-h-screen font-sans">
+        <Nav />
+        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <footer className="mx-auto max-w-6xl px-4 pb-10 pt-4 text-xs text-slate-600">
+          Sample dataset (seeded simulation of Sep–Nov 2026 tier-1 results). Swap{" "}
+          <code className="font-mono">data/dataset.json</code> for a live ingestion feed to go
+          production — all analytics derive from match-level records.
+        </footer>
+      </body>
     </html>
   );
 }

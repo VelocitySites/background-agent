@@ -1,236 +1,138 @@
-"use client";
+import Link from "next/link";
+import { dataset, getPlayer, getTeam } from "@/lib/data";
+import { teamFormTrend } from "@/lib/analytics/trends";
+import { teamVetoProfile } from "@/lib/analytics/veto";
+import { topMovers } from "@/lib/analytics/predict";
+import { biggestSwings } from "@/lib/analytics/synergy";
+import TrendBadge from "@/components/TrendBadge";
+import { MAP_LABELS } from "@/lib/types";
+import { num } from "@/lib/format";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { DressedFigure } from "@/components/shop/DressedFigure";
-import { LOOK_PRESETS, outfitFromPreset, presetTotal } from "@/lib/shop/catalog";
-
-export default function Home() {
-  const router = useRouter();
-  const [isFirstVisit, setIsFirstVisit] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const hasVisited = localStorage.getItem("revolution_visited");
-    setIsFirstVisit(!hasVisited);
-  }, []);
-
-  useEffect(() => {
-    if (isFirstVisit === false) {
-      router.push("/shop/experience");
-    }
-  }, [isFirstVisit, router]);
-
-  if (isFirstVisit === null) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-brand-50">
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-brand-600"
-        >
-          Loading...
-        </motion.div>
-      </div>
-    );
-  }
-
-  if (isFirstVisit) {
-    return (
-      <main className="min-h-screen bg-brand-50">
-        <WelcomeExperience
-          onComplete={() => {
-            localStorage.setItem("revolution_visited", "true");
-            router.push("/shop/experience");
-          }}
-          onShopLook={(lookId) => {
-            localStorage.setItem("revolution_visited", "true");
-            router.push(`/shop/experience?look=${lookId}`);
-          }}
-        />
-      </main>
-    );
-  }
-
-  return null;
-}
-
-const SECTION_LOOKS = [
-  ["street-king", "minimalist"],
-  ["classic", "athlete"],
-  ["fire-fit", "street-king"],
-  ["minimalist", "classic"],
-  ["athlete", "fire-fit"],
-  ["classic", "street-king"],
-];
-
-function WelcomeExperience({
-  onComplete,
-  onShopLook,
-}: {
-  onComplete: () => void;
-  onShopLook: (lookId: string) => void;
-}) {
-  const [currentSection, setCurrentSection] = useState(0);
-
-  const sections = [
-    {
-      id: "hero",
-      title: "Welcome to Revolution",
-      subtitle: "This isn't a clothing company. It's a movement.",
-    },
-    {
-      id: "problem",
-      title: "The Problem",
-      content:
-        "We live in a country that rewards profit above everything else. Our government is bought and paid for. Corruption runs deep. That's not changing from the top down.",
-    },
-    {
-      id: "response",
-      title: "Our Response",
-      content:
-        "So we're building a company with political aims from day one. Equal pay for everyone. 100% profit sharing. Complete financial transparency. We're not here to play the game better—we're here to change the rules.",
-    },
-    {
-      id: "commitment",
-      title: "$70,000",
-      subtitle: "Base salary for every employee. No exceptions.",
-      content:
-        "From our founder to our janitor, everyone earns the same. Best possible benefits. And 75% of all profit, shared equally, every quarter.",
-    },
-    {
-      id: "people",
-      title: "Real People. Real Stories.",
-      content:
-        "Every person here has a bio page. Because you should know who makes your clothes and why they believe in what we're building.",
-    },
-    {
-      id: "enter",
-      title: "Join the Revolution",
-      content: "When you buy from us, you're not making a CEO richer. You're voting for a different way of doing business.",
-    },
-  ];
+export default function Overview() {
+  const teams = [...dataset.teams].sort((a, b) => a.seed - b.seed);
+  const { rising, falling } = topMovers(6);
 
   return (
-    <div className="relative">
-      {/* Skip Button */}
-      <button
-        onClick={onComplete}
-        className="fixed top-6 right-6 z-50 text-sm text-brand-500 hover:text-brand-700 transition-colors"
-      >
-        Skip intro →
-      </button>
+    <div className="space-y-10">
+      <section>
+        <p className="stat-label">Event intelligence</p>
+        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">
+          PGL Singapore Major 2026
+        </h1>
+        <p className="mt-2 max-w-3xl text-sm text-slate-400">
+          Sixteen teams, three months of tier-1 match data. Map-specific player performance,
+          form direction, veto habits and series predictions — built to answer{" "}
+          <em>who plays where, on which maps, and how it ends</em>. Start with a team, or jump
+          straight to the{" "}
+          <Link href="/matchup" className="font-semibold text-accent hover:underline">
+            matchup predictor
+          </Link>
+          .
+        </p>
+      </section>
 
-      {/* Progress Indicator */}
-      <div className="fixed left-6 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-2">
-        {sections.map((_, index) => (
-          <div
-            key={index}
-            className={`w-2 h-2 rounded-full transition-all duration-300 ${
-              index === currentSection
-                ? "bg-accent-500 scale-125"
-                : index < currentSection
-                  ? "bg-brand-400"
-                  : "bg-brand-200"
-            }`}
-          />
-        ))}
-      </div>
-
-      {/* Scrollable Sections */}
-      <div className="snap-y snap-mandatory h-screen overflow-y-auto scrollbar-hide">
-        {sections.map((section, index) => (
-          <section
-            key={section.id}
-            className="snap-start h-screen flex items-center justify-center relative"
-            onFocus={() => setCurrentSection(index)}
-          >
-            <div className="absolute inset-0 flex">
-              <IntroModel
-                lookId={SECTION_LOOKS[index]?.[0] ?? "street-king"}
-                side="left"
-                onShopLook={onShopLook}
-              />
-
-              {/* Center Content */}
-              <div className="flex-1 flex items-center justify-center">
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 }}
-                  viewport={{ once: true }}
-                  className="text-center max-w-2xl px-8"
-                  onViewportEnter={() => setCurrentSection(index)}
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-white">Form watch — last 90 days</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="card p-4">
+            <p className="stat-label mb-2 text-up">Trending up</p>
+            <ul className="divide-y divide-ink-800">
+              {rising.map((m) => (
+                <li key={m.playerId} className="flex items-center gap-3 py-1.5 text-sm">
+                  <Link href={`/players/${m.playerId}`} className="w-24 font-semibold text-white hover:text-accent">
+                    {m.nickname}
+                  </Link>
+                  <Link href={`/teams/${m.teamId}`} className="w-14 font-mono text-xs text-slate-500 hover:text-slate-300">
+                    {getTeam(m.teamId).shortName}
+                  </Link>
+                  <span className="font-mono text-xs text-slate-400">recent {num(m.recentAvg)}</span>
+                  <span className="ml-auto">
+                    <TrendBadge direction={m.direction} slopePer30d={m.slopePer30d} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="card p-4">
+            <p className="stat-label mb-2 text-down">Trending down</p>
+            <ul className="divide-y divide-ink-800">
+              {falling.map((m) => (
+                <li key={m.playerId} className="flex items-center gap-3 py-1.5 text-sm">
+                  <Link href={`/players/${m.playerId}`} className="w-24 font-semibold text-white hover:text-accent">
+                    {m.nickname}
+                  </Link>
+                  <Link href={`/teams/${m.teamId}`} className="w-14 font-mono text-xs text-slate-500 hover:text-slate-300">
+                    {getTeam(m.teamId).shortName}
+                  </Link>
+                  <span className="font-mono text-xs text-slate-400">recent {num(m.recentAvg)}</span>
+                  <span className="ml-auto">
+                    <TrendBadge direction={m.direction} slopePer30d={m.slopePer30d} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="card mt-4 p-4">
+          <p className="stat-label mb-2">Dependency watch — biggest hot/cold win-rate swings</p>
+          <div className="grid gap-x-6 gap-y-1.5 md:grid-cols-2">
+            {biggestSwings(8).map((s) => (
+              <div key={s.playerId} className="flex items-baseline gap-2 text-sm">
+                <Link href={`/players/${s.playerId}`} className="w-24 shrink-0 font-semibold text-white hover:text-accent">
+                  {s.nickname}
+                </Link>
+                <Link
+                  href={`/teams/${getPlayer(s.playerId).teamId}`}
+                  className="w-12 shrink-0 font-mono text-xs text-slate-500 hover:text-slate-300"
                 >
-                  <h2 className="font-display text-5xl md:text-6xl text-brand-900 mb-6">
-                    {section.title}
-                  </h2>
-                  {section.subtitle && (
-                    <p className="text-2xl text-brand-600 mb-4">
-                      {section.subtitle}
-                    </p>
-                  )}
-                  {section.content && (
-                    <p className="text-lg text-brand-700 leading-relaxed">
-                      {section.content}
-                    </p>
-                  )}
-                  {section.id === "enter" && (
-                    <motion.button
-                      onClick={onComplete}
-                      className="mt-8 px-8 py-4 bg-accent-500 text-white rounded-full text-lg font-medium hover:bg-accent-600 transition-colors"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      Enter the Shop
-                    </motion.button>
-                  )}
-                </motion.div>
+                  {getTeam(getPlayer(s.playerId).teamId).shortName}
+                </Link>
+                <span className="text-xs text-slate-400">
+                  win <span className="font-mono text-up">{Math.round(s.winRateHot * 100)}%</span> hot ·{" "}
+                  <span className="font-mono text-down">{Math.round(s.winRateCold * 100)}%</span> cold
+                </span>
+                <span className="ml-auto font-mono text-xs font-semibold text-accent">
+                  {Math.round(s.swing * 100)}pp
+                </span>
               </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] text-slate-600">
+            How strongly a team&apos;s map results track one player outperforming vs underperforming his baseline.
+          </p>
+        </div>
+      </section>
 
-              <IntroModel
-                lookId={SECTION_LOOKS[index]?.[1] ?? "classic"}
-                side="right"
-                onShopLook={onShopLook}
-              />
-            </div>
-          </section>
-        ))}
-      </div>
+      <section>
+        <h2 className="mb-3 text-lg font-bold text-white">Teams</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {teams.map((t) => {
+            const form = teamFormTrend(t.id);
+            const veto = teamVetoProfile(t.id);
+            return (
+              <Link
+                key={t.id}
+                href={`/teams/${t.id}`}
+                className="card group p-4 transition hover:border-accent/50"
+              >
+                <div className="flex items-baseline justify-between">
+                  <span className="font-bold text-white group-hover:text-accent">{t.shortName}</span>
+                  <span className="font-mono text-[11px] text-slate-600">#{t.seed}</span>
+                </div>
+                <p className="mt-0.5 truncate text-xs text-slate-500">{t.name}</p>
+                <div className="mt-3 flex items-center gap-2">
+                  <TrendBadge direction={form.direction} />
+                  {veto.permabans.length > 0 && (
+                    <span className="rounded-full bg-down/10 px-2 py-0.5 text-[11px] font-semibold text-down">
+                      bans {veto.permabans.map((m) => MAP_LABELS[m]).join(", ")}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
-  );
-}
-
-function IntroModel({
-  lookId,
-  side,
-  onShopLook,
-}: {
-  lookId: string;
-  side: "left" | "right";
-  onShopLook: (lookId: string) => void;
-}) {
-  const preset = LOOK_PRESETS.find((entry) => entry.id === lookId);
-  const outfit = outfitFromPreset(lookId);
-  if (!preset || !outfit) return null;
-
-  return (
-    <button
-      type="button"
-      onClick={() => onShopLook(lookId)}
-      className={`hidden md:flex w-[22%] h-full items-center justify-center ${
-        side === "left"
-          ? "bg-gradient-to-r from-brand-100 to-transparent"
-          : "bg-gradient-to-l from-brand-100 to-transparent"
-      }`}
-    >
-      <span className="flex flex-col items-center gap-3">
-        <DressedFigure outfit={outfit} className="h-80 w-44" />
-        <span className="text-center">
-          <span className="block text-sm font-medium text-brand-900">{preset.name}</span>
-          <span className="block text-xs text-brand-500">${presetTotal(preset)} · shop this look</span>
-        </span>
-      </span>
-    </button>
   );
 }

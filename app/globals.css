@@ -2,126 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 248 247 244;
-    --foreground: 43 35 27;
-    --muted: 221 216 200;
-    --muted-foreground: 117 99 73;
-    --accent: 224 95 77;
-    --accent-foreground: 253 244 243;
-  }
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
 
-  * {
-    @apply border-brand-200;
-  }
+:root {
+  color-scheme: dark;
+}
 
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    @apply bg-brand-50 text-brand-950 antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
-  }
-
-  ::selection {
-    @apply bg-accent-200 text-accent-900;
-  }
+body {
+  @apply bg-ink-950 text-slate-200 antialiased;
+  background-image: radial-gradient(1200px 500px at 70% -10%, rgba(245, 166, 35, 0.07), transparent 60%),
+    radial-gradient(900px 400px at 10% 0%, rgba(56, 130, 246, 0.05), transparent 60%);
 }
 
 @layer components {
-  .text-gradient {
-    @apply bg-gradient-to-r from-brand-700 via-brand-600 to-accent-600 bg-clip-text text-transparent;
+  .card {
+    @apply rounded-xl border border-ink-700/60 bg-ink-900/80 backdrop-blur;
   }
 
-  .section-padding {
-    @apply px-4 sm:px-6 lg:px-8;
+  .stat-label {
+    @apply text-[11px] uppercase tracking-wider text-slate-500 font-semibold;
   }
 
-  .container-wide {
-    @apply mx-auto max-w-7xl;
+  .table-base {
+    @apply w-full text-sm;
   }
-
-  .container-narrow {
-    @apply mx-auto max-w-4xl;
+  /* :where() keeps specificity at class level, and the components layer sits
+     before utilities, so alignment utilities on th (e.g. text-right) win. */
+  .table-base :where(th) {
+    @apply stat-label text-left px-3 py-2 border-b border-ink-700/60 whitespace-nowrap;
   }
-
-  .fade-edges {
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      black 10%,
-      black 90%,
-      transparent
-    );
+  .table-base td {
+    @apply px-3 py-2 border-b border-ink-800/80 whitespace-nowrap;
   }
-}
-
-@layer utilities {
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-
-  .backface-hidden {
-    backface-visibility: hidden;
-  }
-}
-
-/* Smooth page transitions */
-.page-transition-enter {
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-.page-transition-enter-active {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 400ms ease-out, transform 400ms ease-out;
-}
-
-.page-transition-exit {
-  opacity: 1;
-}
-
-.page-transition-exit-active {
-  opacity: 0;
-  transition: opacity 200ms ease-in;
-}
-
-/* Custom scrollbar for supported browsers */
-@supports selector(::-webkit-scrollbar) {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    @apply bg-brand-100;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-brand-300 rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-brand-400;
+  .table-base tr:last-child td {
+    @apply border-b-0;
   }
 }

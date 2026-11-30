@@ -127,6 +127,56 @@ function FactorBar({ label, value, hint }: { label: string; value: number; hint:
   );
 }
 
+function RoundStrip({
+  rounds,
+  teamAId,
+  shortA,
+  shortB,
+}: {
+  rounds: LiveRound[];
+  teamAId: string;
+  shortA: string;
+  shortB: string;
+}) {
+  if (rounds.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1">
+      <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+        rounds
+      </span>
+      {rounds.map((r, i) => {
+        const aWon = r.winnerId === teamAId;
+        const pistol = i === 0 || i === 12;
+        return (
+          <span key={r.roundNo} className="flex items-center">
+            {(i === 12 || i === 24) && <span className="mx-1 h-4 w-px bg-slate-600" />}
+            <span
+              title={`R${r.roundNo} · ${aWon ? shortA : shortB} · ${r.endReason}`}
+              className={clsx(
+                "inline-block h-3.5 w-2.5 rounded-sm",
+                aWon ? "bg-up" : "bg-down",
+                pistol && "ring-1 ring-accent",
+              )}
+            />
+          </span>
+        );
+      })}
+      <span className="ml-2 text-[10px] text-slate-600">
+        <span className="text-up">■</span> {shortA} · <span className="text-down">■</span> {shortB} ·
+        amber ring = pistol
+      </span>
+    </div>
+  );
+}
+
+function currentStreak(rounds: LiveRound[]): { teamId: string; n: number } | null {
+  if (rounds.length === 0) return null;
+  const last = rounds[rounds.length - 1].winnerId;
+  let n = 0;
+  for (let i = rounds.length - 1; i >= 0 && rounds[i].winnerId === last; i--) n++;
+  return { teamId: last, n };
+}
+
 const WATCH_THRESHOLD = 0.15;
 const WATCH_MIN_ROUNDS = 5;
 
@@ -305,12 +355,29 @@ export default function LiveTracker({ pack, seed }: { pack: LiveBaselinePack; se
               {MAP_LABELS[pack.map]} · round {sim.state.rounds.length}
               {finished && <span className="ml-1 font-bold text-accent">· FINAL</span>}
             </p>
+            {(() => {
+              const streak = currentStreak(sim.state.rounds);
+              if (!streak || streak.n < 3 || finished) return null;
+              const short =
+                streak.teamId === pack.teamA.teamId ? pack.teamA.shortName : pack.teamB.shortName;
+              return (
+                <p className="mt-1 text-[11px] font-semibold text-accent">
+                  {short} on a {streak.n}-round streak
+                </p>
+              );
+            })()}
           </div>
           <div>
             <p className="text-lg font-bold text-white">{pack.teamB.shortName}</p>
             <p className="text-[11px] font-semibold text-slate-500">{aIsCT ? "T" : "CT"} side</p>
           </div>
         </div>
+        <RoundStrip
+          rounds={sim.state.rounds}
+          teamAId={pack.teamA.teamId}
+          shortA={pack.teamA.shortName}
+          shortB={pack.teamB.shortName}
+        />
         {lastRound && (
           <div className="mt-3 grid grid-cols-2 gap-4 text-[11px] text-slate-500">
             <div className="flex items-center gap-2">

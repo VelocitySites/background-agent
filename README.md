@@ -40,10 +40,11 @@ form direction, veto/map-pool modelling, per-map role tracking and BO3 series pr
 
 | Route | Content |
 | --- | --- |
-| `/` | Event overview: team grid with form + permabans, top risers/fallers |
-| `/teams/[id]` | Map pool table, permaban callout, roster form, per-map "who plays where" |
-| `/players/[id]` | Stat cards, rating trend chart, map-by-map table with baseline deltas |
-| `/matchup?a=&b=` | Full BO3 prediction: veto walk-through, map win probs, projected lines |
+| `/` | Event overview: team grid with form + permabans, risers/fallers, dependency watch |
+| `/players` | Sortable all-player index (rating, K/D, HS%, TTK, TTFS, form) |
+| `/teams/[id]` | Map pool, permaban callout, recent results, synergy matrix, "who plays where" |
+| `/players/[id]` | Stat cards, trend chart, recent maps, map-by-map deltas, impact/synergy |
+| `/matchup?a=&b=` | Full BO3 prediction: veto walk-through, H2H history, map win probs, lines |
 | `/live?a=&b=&map=&seed=` | Live tracker: win-prob chart, model factors, live-vs-normal tiles |
 | `/maps` | League map meta: play/pick/ban volume, strongest teams, permabanners |
 
@@ -67,7 +68,8 @@ generator with an ingestion pipeline (HLTV / bo3.gg / demo parsing) that emits t
   decider). Each step scores remaining maps from the acting team's first-ban/ban/pick rates
   and both teams' map strengths; softmax yields the per-step confidence shown in the UI.
 - **Map win probability**: logistic over the difference of (historical map strength,
-  form-adjusted average team rating on that map).
+  form-adjusted average team rating on that map), plus a head-to-head shift shrunk by
+  sample size (`n/(n+4)`, capped) so two lopsided meetings nudge rather than dominate.
 - **Form adjustment**: 60% of (recent 5-series average − window average), applied to
   projected rating/ADR/TTK.
 

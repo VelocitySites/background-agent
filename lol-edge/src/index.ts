@@ -2,7 +2,7 @@ export { assessLive, edgeKind } from "./assess.ts";
 export { discoverEdges, evaluateLiveSnapshot } from "./anomaly.ts";
 export { buildBaselines, cohortId, gamesFor, selectGames } from "./baseline.ts";
 export { LiveEdgeWatcher } from "./live.ts";
-export { impliedProbability, wilsonInterval } from "./odds.ts";
+export { americanFromDecimal, impliedProbability, wilsonInterval } from "./odds.ts";
 export { discoverPlayerEdges, evaluatePlayerEdge } from "./player.ts";
 export { evaluateState } from "./state.ts";
 export { csAtMinute, gameFromTimeline, valueAtMinute } from "./timeline.ts";

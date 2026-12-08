@@ -22,6 +22,15 @@ export function impliedProbability(odds: MarketOdds): number {
   return -american / (-american + 100);
 }
 
+/** American price for a decimal quote. 2.00 is +100, 1.67 is about -149. */
+export function americanFromDecimal(decimal: number): number {
+  if (!Number.isFinite(decimal) || decimal <= 1) {
+    throw new Error("Decimal odds must be a finite number greater than 1");
+  }
+  if (decimal >= 2) return Math.round((decimal - 1) * 100);
+  return Math.round(-100 / (decimal - 1));
+}
+
 export function wilsonInterval(
   wins: number,
   n: number,

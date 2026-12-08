@@ -26,8 +26,10 @@ From `lol-edge/`:
 ```bash
 npm test
 npm run demo
-npm run typecheck
+npm run ui
 ```
+
+`npm run ui` opens the lane board at http://127.0.0.1:4173. The live match replays on its own. Type the book’s decimal odds into the team cards, share a read when it appears, and switch to the library for the edges already in his history. “Type the live game yourself” uses numbers you enter instead of the replay.
 
 The demo replays planted history. Hide on Azir with Rakan wins 90% of games at 130 CS by 10:00, against a normal 90 CS. Separately, Hide's Azir record beats a fair 50% champion price, the same record into Syndra does not, and a +2000 gold lead beats decimal odds of 1.67.
 

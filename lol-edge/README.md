@@ -2,9 +2,22 @@
 
 Statistical starter for a League of Legends betting model. It does not place bets.
 
-The first edge it knows how to measure: for one player on one champion with one support, what is a normal creep-score pace, and what happened in games where that player was at least 30 CS ahead of it?
+Edges are this player's history, not the champion's public win rate. The price uses the narrowest slice that still has enough games:
 
-Normal pace is the median CS at that game time, so a streak of fast games does not redefine normal. Win rates in the fast slice are shrunk toward the normal-pace win rate, and a 95% Wilson lower bound has to clear the bookmaker's implied probability before the signal is actionable. A single offered price still includes the book's margin.
+1. This player on this champion against this enemy champion
+2. This player on this champion with this support
+3. This player on this champion
+4. This player across champions
+
+Other players on the same champion are reported beside the signal so you can see what a champion-priced market may already know. Their games are never the bet. A matchup with enough games overrides a strong champion record, and a handful of games does not borrow the champion's public rate.
+
+The same odds test is applied to live leads, each measured against this player's own median:
+
+- Creep score at least 30 ahead
+- Gold difference at least 800 ahead of normal
+- Kill difference at least 2 ahead of normal
+
+A 95% Wilson lower bound has to clear the bookmaker's implied probability, after the rate is shrunk toward the broader player sample. A single offered price still includes the book's margin.
 
 ## Run
 
@@ -16,7 +29,7 @@ npm run demo
 npm run typecheck
 ```
 
-The demo replays a planted Azir + Rakan history: 90 CS at 10:00 wins 47.5% of the time, and 130 CS wins 90%. Decimal odds of 1.67 imply about 60%.
+The demo replays planted history. Hide on Azir with Rakan wins 90% of games at 130 CS by 10:00, against a normal 90 CS. Separately, Hide's Azir record beats a fair 50% champion price, the same record into Syndra does not, and a +2000 gold lead beats decimal odds of 1.67.
 
 ## Live use
 
@@ -38,6 +51,6 @@ const signal = watcher.push({
 });
 ```
 
-`gameFromTimeline` turns Riot-style `{ timestampMs, cs }` frames into the per-minute series the model stores. Historical games must be the same player, champion, and lane partner. Do not include the live game in that history.
+`assessLive` scores the player price and any CS, gold, or kill lead on one snapshot, then returns the largest edge that clears the odds. `gameFromTimeline` turns Riot-style frames (`timestampMs`, `cs`, `goldDiff`, `killDiff`) into the per-minute series. Do not include the live game in the history.
 
 This is a historical association. A CS lead often shows up because the lane is already winning, so it is not by itself a cause of the win rate. The next data to add is a real match timeline feed and a line that can be compared at the same game clock the bet is offered.

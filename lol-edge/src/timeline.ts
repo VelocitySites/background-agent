@@ -4,6 +4,8 @@ export type TimelineFrame = {
   /** Milliseconds since game start, matching Riot timeline frames. */
   timestampMs: number;
   cs: number;
+  goldDiff?: number;
+  killDiff?: number;
 };
 
 /**
@@ -23,6 +25,14 @@ export function csAtMinute(
   if (typeof start !== "number" || typeof end !== "number") return null;
   if (lo === hi) return start;
   return start + (end - start) * (exact - lo);
+}
+
+/** Same clock lookup as CS, for gold difference and kill difference. */
+export function valueAtMinute(
+  series: readonly number[],
+  gameTimeSec: number,
+): number | null {
+  return csAtMinute(series, gameTimeSec);
 }
 
 /**
@@ -48,6 +58,12 @@ export function gameFromTimeline(input: {
     if (!Number.isFinite(frame.cs) || frame.cs < 0) {
       throw new Error(`Match ${input.matchId} has a frame with invalid CS`);
     }
+    if (frame.goldDiff != null && !Number.isFinite(frame.goldDiff)) {
+      throw new Error(`Match ${input.matchId} has a frame with invalid gold diff`);
+    }
+    if (frame.killDiff != null && !Number.isFinite(frame.killDiff)) {
+      throw new Error(`Match ${input.matchId} has a frame with invalid kill diff`);
+    }
   }
   const lastMs = frames[frames.length - 1]?.timestampMs ?? 0;
   const lastMinute = Math.floor(lastMs / 60_000);
@@ -67,5 +83,28 @@ export function gameFromTimeline(input: {
     cohort: input.cohort,
     won: input.won,
     csByMinute,
+    goldDiffByMinute: carriedSeries(frames, through, (frame) => frame.goldDiff),
+    killDiffByMinute: carriedSeries(frames, through, (frame) => frame.killDiff),
   };
+}
+
+function carriedSeries(
+  frames: readonly TimelineFrame[],
+  through: number,
+  pick: (frame: TimelineFrame) => number | undefined,
+): number[] | undefined {
+  if (!frames.some((frame) => pick(frame) != null)) return undefined;
+  const series: number[] = [];
+  let carried: number | undefined;
+  for (let minute = 0; minute <= through; minute += 1) {
+    const target = minute * 60_000;
+    for (const frame of frames) {
+      if (frame.timestampMs <= target) {
+        const value = pick(frame);
+        if (value != null) carried = value;
+      } else break;
+    }
+    if (carried != null) series[minute] = carried;
+  }
+  return series;
 }

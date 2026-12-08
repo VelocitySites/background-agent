@@ -1,7 +1,15 @@
+import { assessLive } from "./assess.ts";
 import { discoverEdges, evaluateLiveSnapshot } from "./anomaly.ts";
 import { buildBaselines } from "./baseline.ts";
 import { LiveEdgeWatcher } from "./live.ts";
-import { fastSnapshot, normalSnapshot, plantedHistory } from "./synthetic.ts";
+import { discoverPlayerEdges, evaluatePlayerEdge } from "./player.ts";
+import {
+  fastSnapshot,
+  goldLeadHistory,
+  normalSnapshot,
+  plantedHistory,
+  playerMarketHistory,
+} from "./synthetic.ts";
 
 const history = plantedHistory();
 const index = buildBaselines(history);
@@ -32,7 +40,57 @@ console.log("");
 console.log(`Watcher alerts on the first fast tick: ${firstAlert?.actionable === true}`);
 console.log(`Watcher stays quiet on the next tick: ${repeat == null}`);
 
-if (!fast.actionable || fast.conditionalWinRate < 0.9 || normal.actionable || discoveries.length !== 1) {
+const fair = { decimal: 2 };
+const prices = buildBaselines(playerMarketHistory());
+const hide = evaluatePlayerEdge(prices, {
+  playerId: "hide-on-bush",
+  championId: "Azir",
+  odds: fair,
+});
+const chovy = evaluatePlayerEdge(prices, {
+  playerId: "chovy",
+  championId: "Azir",
+  odds: fair,
+});
+const syndra = evaluatePlayerEdge(prices, {
+  playerId: "hide-on-bush",
+  championId: "Azir",
+  opponentChampionId: "Syndra",
+  odds: fair,
+});
+const playerEdges = discoverPlayerEdges(prices);
+const gold = assessLive(buildBaselines(goldLeadHistory()), {
+  playerId: "hide-on-bush",
+  championId: "Azir",
+  gameTimeSec: 600,
+  goldDiff: 2000,
+  odds,
+});
+
+console.log("");
+console.log("Player price versus a fair Azir line (decimal 2.00, other Azir players win 50%)");
+console.log(formatPlayer(hide));
+console.log(formatPlayer(chovy));
+console.log(formatPlayer(syndra));
+console.log(`Players who beat the champion's public rate: ${playerEdges.map((edge) => edge.playerId).join(", ")}`);
+console.log("");
+console.log("Gold lead versus decimal odds 1.67");
+console.log(
+  `  ${gold.best?.kind ?? "none"}: ${gold.best?.actionable ? "SIGNAL" : "NO SIGNAL"} ${gold.best && "ahead" in gold.best ? `+${gold.best.ahead} gold, edge ${points(gold.best.edge)}` : ""}`,
+);
+console.log(`  ${gold.best?.reason ?? ""}`);
+
+if (
+  !fast.actionable ||
+  fast.conditionalWinRate < 0.9 ||
+  normal.actionable ||
+  discoveries.length !== 1 ||
+  !hide.actionable ||
+  chovy.actionable ||
+  syndra.actionable ||
+  playerEdges.length !== 1 ||
+  gold.best?.kind !== "gold-diff"
+) {
   console.error("Planted edge was not detected");
   process.exit(1);
 }
@@ -52,6 +110,19 @@ function formatSignal(title: string, signal: ReturnType<typeof evaluateLiveSnaps
   }
   lines.push(`  ${signal.actionable ? "SIGNAL" : "NO SIGNAL"}: ${signal.reason}`);
   return lines.join("\n");
+}
+
+function formatPlayer(edge: ReturnType<typeof evaluatePlayerEdge>): string {
+  const price = edge.edge == null ? "n/a" : points(edge.edge);
+  return [
+    `  ${edge.actionable ? "SIGNAL" : "NO SIGNAL"} ${edge.scope}: ${edge.wins}/${edge.sampleSize} raw, ${pct(edge.shrunkWinRate)} shrunk, edge ${price}`,
+    `  ${edge.reason}`,
+  ].join("\n");
+}
+
+function points(edge: number | null): string {
+  if (edge == null) return "n/a";
+  return `${edge >= 0 ? "+" : ""}${(edge * 100).toFixed(1)} pts`;
 }
 
 function pct(rate: number): string {

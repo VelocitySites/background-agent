@@ -16,6 +16,11 @@ import {
 import { adjustColor } from "@/lib/shop/color";
 import { cn } from "@/lib/utils";
 import { angleFromYaw, BackBody, SideBody } from "@/components/shop/FigureAngles";
+import { FrontAccessories } from "@/components/shop/Accessories";
+import {
+  heightScaleFromMeasurements,
+  type ShopperMeasurements,
+} from "@/lib/shop/measurements";
 
 const BODY_SCALE = [0.84, 0.93, 1, 1.08, 1.16];
 
@@ -29,6 +34,7 @@ interface DressedFigureProps {
   /** Drag and the side arrows spin the figure through a full turn. */
   orbit?: boolean;
   framed?: boolean;
+  measurements?: ShopperMeasurements | null;
   className?: string;
 }
 
@@ -41,12 +47,13 @@ export function DressedFigure({
   deepDive = false,
   orbit = false,
   framed = true,
+  measurements = null,
   className,
 }: DressedFigureProps) {
   const rawId = useId().replace(/:/g, "");
   const [yaw, setYaw] = useState(0);
   const [grabbing, setGrabbing] = useState(false);
-  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; moved: boolean; slot: ClothingSlot | null } | null>(null);
   const suppressClick = useRef(false);
   const facing = angleFromYaw(yaw);
   const person = avatar ?? DEFAULT_AVATAR;
@@ -54,18 +61,23 @@ export function DressedFigure({
   const hair = HAIR_COLORS[person.hairColor] ?? HAIR_COLORS[0];
   const skinShadow = adjustColor(skin, -28);
   const scale = BODY_SCALE[person.bodyType] ?? 1;
+  const heightScale = heightScaleFromMeasurements(measurements);
   const top = outfit.top ?? null;
   const bottom = outfit.bottom ?? null;
   const feet = outfit.feet ?? null;
   const head = outfit.head ?? null;
+  const accessory = outfit.accessory ?? null;
   const longSleeves = top?.kind === "hoodie" || top?.kind === "oxford";
 
   const turn = (delta: number) => setYaw((current) => current + delta);
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!orbit) return;
-    if ((event.target as HTMLElement).closest("[data-orbit-button]")) return;
-    drag.current = { x: event.clientX, moved: false };
+    const target = event.target as HTMLElement;
+    if (target.closest("[data-orbit-button]")) return;
+    const zone = target.closest("[data-slot-zone]");
+    const slot = (zone?.getAttribute("data-slot") as ClothingSlot | null) ?? null;
+    drag.current = { x: event.clientX, moved: false, slot };
     setGrabbing(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -73,21 +85,27 @@ export function DressedFigure({
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
     const dx = event.clientX - drag.current.x;
-    if (Math.abs(dx) > 2) drag.current.moved = true;
+    if (Math.abs(dx) > 10) drag.current.moved = true;
     if (!drag.current.moved) return;
     drag.current.x = event.clientX;
     turn(dx * 0.7);
   };
 
-  const onPointerUp = () => {
-    if (drag.current?.moved) {
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const gesture = drag.current;
+    if (gesture?.moved) {
       suppressClick.current = true;
       window.setTimeout(() => {
         suppressClick.current = false;
       }, 280);
+    } else if (gesture?.slot) {
+      onSlotClick?.(gesture.slot);
     }
     drag.current = null;
     setGrabbing(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   const guarded = (slot: ClothingSlot) => {
@@ -102,9 +120,11 @@ export function DressedFigure({
         framed &&
           "overflow-hidden rounded-3xl border border-brand-700/50 bg-gradient-to-b from-brand-800/95 to-brand-950 shadow-2xl",
         orbit && (grabbing ? "cursor-grabbing" : "cursor-grab"),
+        "select-none",
         className
       )}
       style={orbit ? { touchAction: "none" } : undefined}
+      onDragStart={(event) => event.preventDefault()}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -123,6 +143,7 @@ export function DressedFigure({
         role="img"
         aria-label={`Figure wearing ${describeOutfit(outfit)}. ${BODY_TYPES[person.bodyType] ?? "Average"} build.`}
       >
+        <g transform={`translate(100 215) scale(1 ${heightScale}) translate(-100 -215)`}>
         <defs>
           <linearGradient id={`${rawId}-skin`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={skin} />
@@ -144,6 +165,7 @@ export function DressedFigure({
             bottom={bottom}
             feet={feet}
             head={head}
+            accessory={accessory}
             bodyScale={scale}
           />
         )}
@@ -178,6 +200,7 @@ export function DressedFigure({
         )}
         <HairFront style={person.hairStyle} color={hair} overPhoto={Boolean(person.photoUrl)} />
         <Headwear item={head} />
+        <FrontAccessories item={accessory} />
           </>
         )}
         {(facing.angle === "left" || facing.angle === "right") && (
@@ -191,16 +214,19 @@ export function DressedFigure({
               bottom={bottom}
               feet={feet}
               head={head}
+              accessory={accessory}
               bodyScale={scale}
             />
           </g>
         )}
         </g>
+        </g>
       </svg>
 
       {onSlotClick && (
-        <div className="absolute inset-0">
+        <div className="pointer-events-none absolute inset-0">
           <Zone
+            slot="head"
             label="Select headwear"
             active={activeSlot === "head"}
             hint={deepDive && head ? "Double-click" : undefined}
@@ -216,6 +242,7 @@ export function DressedFigure({
             className="left-1/2 top-[4%] h-[18%] w-[34%] -translate-x-1/2 rounded-full"
           />
           <Zone
+            slot="top"
             label="Select top"
             active={activeSlot === "top"}
             hint={deepDive && top ? "Double-click" : undefined}
@@ -231,6 +258,7 @@ export function DressedFigure({
             className="left-1/2 top-[24%] h-[26%] w-[46%] -translate-x-1/2 rounded-2xl"
           />
           <Zone
+            slot="bottom"
             label="Select bottom"
             active={activeSlot === "bottom"}
             hint={deepDive && bottom ? "Double-click" : undefined}
@@ -246,6 +274,7 @@ export function DressedFigure({
             className="left-1/2 top-[50%] h-[28%] w-[40%] -translate-x-1/2 rounded-2xl"
           />
           <Zone
+            slot="feet"
             label="Select footwear"
             active={activeSlot === "feet"}
             hint={deepDive && feet ? "Double-click" : undefined}
@@ -260,6 +289,38 @@ export function DressedFigure({
             }
             className="left-1/2 top-[80%] h-[14%] w-[52%] -translate-x-1/2 rounded-xl"
           />
+          <Zone
+            slot="accessory"
+            label="Select accessory"
+            active={activeSlot === "accessory"}
+            hint={deepDive && accessory ? "Double-click" : "Accessory"}
+            onClick={() => guarded("accessory")}
+            onDoubleClick={
+              onPieceDoubleClick
+                ? () => {
+                    if (suppressClick.current) return;
+                    onPieceDoubleClick("accessory");
+                  }
+                : undefined
+            }
+            className="left-[2%] top-[40%] z-10 h-[22%] w-[20%] rounded-2xl"
+          />
+          <Zone
+            slot="accessory"
+            label="Select accessory"
+            active={activeSlot === "accessory"}
+            hint="Accessory"
+            onClick={() => guarded("accessory")}
+            onDoubleClick={
+              onPieceDoubleClick
+                ? () => {
+                    if (suppressClick.current) return;
+                    onPieceDoubleClick("accessory");
+                  }
+                : undefined
+            }
+            className="right-[2%] top-[44%] z-10 h-[22%] w-[18%] rounded-2xl"
+          />
         </div>
       )}
 
@@ -270,7 +331,7 @@ export function DressedFigure({
             data-orbit-button
             aria-label="Turn left"
             onClick={() => turn(-50)}
-            className="absolute left-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-brand-950/80 text-white hover:bg-brand-800"
+            className="absolute left-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-brand-950/80 text-white hover:bg-brand-800"
           >
             <Chevron direction="left" />
           </button>
@@ -279,7 +340,7 @@ export function DressedFigure({
             data-orbit-button
             aria-label="Turn right"
             onClick={() => turn(50)}
-            className="absolute right-3 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-brand-950/80 text-white hover:bg-brand-800"
+            className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-brand-950/80 text-white hover:bg-brand-800"
           >
             <Chevron direction="right" />
           </button>
@@ -309,6 +370,7 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
 }
 
 function Zone({
+  slot,
   label,
   active,
   hint,
@@ -316,6 +378,7 @@ function Zone({
   onDoubleClick,
   className,
 }: {
+  slot: ClothingSlot;
   label: string;
   active: boolean;
   hint?: string;
@@ -326,25 +389,28 @@ function Zone({
   return (
     <button
       type="button"
+      data-slot-zone=""
+      data-slot={slot}
       aria-label={hint ? `${label}. ${hint} to look closer.` : label}
-      onClick={onClick}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
       onDoubleClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
         onDoubleClick?.();
       }}
       className={cn(
-        "group absolute transition-all duration-300",
+        "pointer-events-auto group absolute z-[1] transition-all duration-300",
         active ? "bg-accent-500/25 ring-2 ring-accent-400" : "hover:bg-white/10",
-        hint && "hover:ring-2 hover:ring-accent-300/70",
+        "hover:ring-2 hover:ring-accent-300/70",
         className
       )}
     >
-      {hint && (
-        <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-brand-950/90 px-2 py-1 text-[10px] uppercase tracking-wide text-white opacity-0 shadow group-hover:opacity-100">
-          {hint}
-        </span>
-      )}
+      <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-brand-950/90 px-2 py-1 text-[10px] uppercase tracking-wide text-white opacity-0 shadow group-hover:opacity-100">
+        {hint ?? label.replace("Select ", "")}
+      </span>
     </button>
   );
 }
@@ -804,7 +870,7 @@ function Headwear({ item }: { item: ClothingItem | null }) {
 }
 
 function describeOutfit(outfit: Partial<SelectedOutfit>): string {
-  const names = [outfit.head, outfit.top, outfit.bottom, outfit.feet]
+  const names = [outfit.head, outfit.top, outfit.bottom, outfit.feet, outfit.accessory]
     .filter((item): item is ClothingItem => Boolean(item))
     .map((item) => `${item.brand} ${item.name}`);
   return names.length ? names.join(", ") : "nothing yet";

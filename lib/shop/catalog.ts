@@ -1,4 +1,4 @@
-import type { ClothingSlot } from "@/types";
+import type { ClothingSlot } from "../../types";
 
 export type GarmentKind =
   | "cap"
@@ -13,7 +13,11 @@ export type GarmentKind =
   | "jeans"
   | "leather"
   | "canvas"
-  | "runner";
+  | "runner"
+  | "glasses"
+  | "watch"
+  | "chain"
+  | "bag";
 
 export interface ClothingItem {
   id: string;
@@ -245,15 +249,75 @@ export const INVENTORY: ClothingItem[] = [
     kind: "runner",
     sizes: ["8", "9", "10", "11", "12"],
   },
+  {
+    id: "a1",
+    name: "Wayfarer",
+    brand: "Ray-Ban",
+    price: 163,
+    affiliateUrl: "https://www.ray-ban.com/usa/sunglasses/RB2140%20UNISEX%20wayfarer-black/805289126577",
+    imageUrl: "",
+    slot: "accessory",
+    colors: ["black"],
+    color: "#1a1a1a",
+    accent: "#7dd3fc",
+    style: ["classic", "streetwear"],
+    kind: "glasses",
+    sizes: ["One size"],
+  },
+  {
+    id: "a2",
+    name: "Weekender",
+    brand: "Timex",
+    price: 49,
+    affiliateUrl: "https://www.timex.com/weekender-40mm-fabric-strap-watch/TW2R42500.html",
+    imageUrl: "",
+    slot: "accessory",
+    colors: ["navy", "black"],
+    color: "#1d3557",
+    accent: "#f5f5f4",
+    style: ["classic", "preppy"],
+    kind: "watch",
+    sizes: ["One size"],
+  },
+  {
+    id: "a3",
+    name: "Cuban Link",
+    brand: "Miansai",
+    price: 195,
+    affiliateUrl: "https://www.miansai.com/collections/necklaces",
+    imageUrl: "",
+    slot: "accessory",
+    colors: ["gold"],
+    color: "#d6b25e",
+    accent: "#f5e6b8",
+    style: ["streetwear", "classic"],
+    kind: "chain",
+    sizes: ["18", "20", "22"],
+  },
+  {
+    id: "a4",
+    name: "Boat and Tote",
+    brand: "L.L.Bean",
+    price: 50,
+    affiliateUrl: "https://www.llbean.com/llb/shop/30870",
+    imageUrl: "",
+    slot: "accessory",
+    colors: ["navy", "red"],
+    color: "#1d3557",
+    accent: "#e05f4d",
+    style: ["classic", "preppy", "minimalist"],
+    kind: "bag",
+    sizes: ["One size"],
+  },
 ];
 
 export const LOOK_PRESETS: LookPreset[] = [
   {
     id: "street-king",
     name: "Street King",
-    description: "Cap, hoodie, joggers, canvas highs",
+    description: "Cap, hoodie, joggers, canvas highs, chain",
     gradient: "from-purple-500 to-indigo-600",
-    items: { head: "h1", top: "t2", bottom: "b2", feet: "f2", accessory: null },
+    items: { head: "h1", top: "t2", bottom: "b2", feet: "f2", accessory: "a3" },
   },
   {
     id: "minimalist",
@@ -265,9 +329,9 @@ export const LOOK_PRESETS: LookPreset[] = [
   {
     id: "fire-fit",
     name: "Fire Fit",
-    description: "Bucket, graphic tee, 501s",
+    description: "Bucket, graphic tee, 501s, sunglasses",
     gradient: "from-orange-500 to-red-600",
-    items: { head: "h3", top: "t4", bottom: "b3", feet: "f2", accessory: null },
+    items: { head: "h3", top: "t4", bottom: "b3", feet: "f2", accessory: "a1" },
   },
   {
     id: "athlete",
@@ -279,9 +343,9 @@ export const LOOK_PRESETS: LookPreset[] = [
   {
     id: "classic",
     name: "Pressed",
-    description: "Oxford, chinos, white leather",
+    description: "Oxford, chinos, white leather, watch",
     gradient: "from-sky-500 to-blue-700",
-    items: { head: null, top: "t3", bottom: "b1", feet: "f1", accessory: null },
+    items: { head: null, top: "t3", bottom: "b1", feet: "f1", accessory: "a2" },
   },
 ];
 
@@ -345,9 +409,11 @@ export function outfitFromPreset(presetId: string): SelectedOutfit | null {
 
 export function randomOutfit(): SelectedOutfit {
   const outfit = emptyOutfit();
-  (["head", "top", "bottom", "feet"] as ClothingSlot[]).forEach((slot) => {
+  (["head", "top", "bottom", "feet", "accessory"] as ClothingSlot[]).forEach((slot) => {
     const items = itemsForSlot(slot);
-    const useItem = slot === "head" ? Math.random() > 0.35 : true;
+    if (items.length === 0) return;
+    const useItem =
+      slot === "head" ? Math.random() > 0.35 : slot === "accessory" ? Math.random() > 0.45 : true;
     outfit[slot] = useItem
       ? items[Math.floor(Math.random() * items.length)]
       : null;

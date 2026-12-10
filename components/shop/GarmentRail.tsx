@@ -3,7 +3,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import type { ClothingItem } from "@/lib/shop/catalog";
+import type { ItemFit } from "@/lib/shop/fit";
 import { cn } from "@/lib/utils";
+import { FitBadge } from "@/components/shop/FitBadge";
 
 interface GarmentRailProps {
   label: string;
@@ -16,6 +18,9 @@ interface GarmentRailProps {
   onActivate: () => void;
   onSelect: (item: ClothingItem) => void;
   onRemove: () => void;
+  selectedSize?: string | null;
+  fit?: ItemFit | null;
+  onSelectSize?: (size: string) => void;
 }
 
 export function GarmentRail({
@@ -29,17 +34,18 @@ export function GarmentRail({
   onActivate,
   onSelect,
   onRemove,
+  selectedSize = null,
+  fit = null,
+  onSelectSize,
 }: GarmentRailProps) {
-  const faded = opacity < 0.45;
-
   return (
     <div
       className={cn(
-        "absolute z-20 w-52 transition-opacity duration-500",
-        faded && "pointer-events-none",
+        "absolute w-52 transition-opacity duration-500",
+        isActive ? "z-50" : "z-20",
         className
       )}
-      style={{ opacity }}
+      style={{ opacity: Math.max(opacity, 0.7) }}
     >
       <button
         type="button"
@@ -64,6 +70,11 @@ export function GarmentRail({
             <span className="block text-xs text-brand-400">
               {selected ? `${selected.brand} · $${selected.price}` : "Tap the figure"}
             </span>
+            {fit && selected && (
+              <span className="mt-1 block">
+                <FitBadge verdict={fit.verdict} label={fit.label} />
+              </span>
+            )}
           </span>
         </div>
       </button>
@@ -103,6 +114,25 @@ export function GarmentRail({
                 </button>
               );
             })}
+            {selected && selected.sizes && selected.sizes.length > 0 && onSelectSize && (
+              <div className="flex flex-wrap gap-1 px-1 pt-1">
+                {selected.sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => onSelectSize(size)}
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide",
+                      selectedSize === size
+                        ? "bg-accent-500 text-white"
+                        : "bg-brand-800 text-brand-300 hover:text-white"
+                    )}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            )}
             {selected && (
               <button
                 type="button"

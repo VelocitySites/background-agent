@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { ModelViewer } from "@/components/shop/ModelViewer";
 import { ClothingSelector } from "@/components/shop/ClothingSelector";
@@ -24,8 +23,6 @@ export default function ShopPage() {
     getTotalPrice,
   } = useModelState();
 
-  const [showTryOnModal, setShowTryOnModal] = useState(false);
-
   const selectedProducts = getSelectedProducts();
   const totalPrice = getTotalPrice();
 
@@ -39,23 +36,22 @@ export default function ShopPage() {
               Create Your Look
             </h1>
             <p className="mt-2 text-brand-600">
-              The dressing room is where outfits actually change.{" "}
-              <a href="/shop/experience" className="text-accent-600 underline">
-                Open it
-              </a>
-              .
+              Try-on, size checks, and buying happen in the dressing room.
             </p>
-            <p className="text-brand-600 mt-1">
-              Click on clothing items to customize your outfit
-            </p>
+            <a
+              href="/shop/experience"
+              className="mt-3 inline-flex rounded-full bg-accent-500 px-5 py-2 text-white hover:bg-accent-600"
+            >
+              Open the dressing room
+            </a>
           </div>
-          <button
-            onClick={() => setShowTryOnModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-accent-500 text-white rounded-full hover:bg-accent-600 transition-colors"
+          <a
+            href="/try-on"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-900 text-white rounded-full hover:bg-brand-800 transition-colors"
           >
             <Camera className="w-4 h-4" />
             <span>Be the Model</span>
-          </button>
+          </a>
         </div>
       </div>
 
@@ -122,76 +118,22 @@ export default function ShopPage() {
                 </p>
               </div>
               <div className="flex items-center gap-4">
-                <button className="px-6 py-3 text-brand-700 hover:text-brand-900 transition-colors">
-                  Save Look
-                </button>
-                <button className="flex items-center gap-2 px-6 py-3 bg-brand-900 text-white rounded-full hover:bg-brand-800 transition-colors">
+                <a href="/shop/experience" className="px-6 py-3 text-brand-700 hover:text-brand-900 transition-colors">
+                  Open dressing room
+                </a>
+                <a
+                  href="/shop/experience"
+                  className="flex items-center gap-2 px-6 py-3 bg-brand-900 text-white rounded-full hover:bg-brand-800 transition-colors"
+                >
                   <ShoppingBag className="w-5 h-5" />
-                  Add All to Cart
-                </button>
+                  Try on and buy
+                </a>
               </div>
             </div>
           </div>
         </motion.div>
       )}
 
-      {/* Try-On Modal */}
-      {showTryOnModal && (
-        <TryOnModal onClose={() => setShowTryOnModal(false)} />
-      )}
     </div>
-  );
-}
-
-function TryOnModal({ onClose }: { onClose: () => void }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="bg-white rounded-2xl p-8 max-w-lg w-full mx-4 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="font-display text-2xl text-brand-900 mb-4">
-          Be the Model
-        </h2>
-        <p className="text-brand-600 mb-6">
-          Upload your photo to see yourself wearing any outfit. Your photos are
-          processed privately and never stored.
-        </p>
-
-        <div className="border-2 border-dashed border-brand-300 rounded-xl p-8 text-center hover:border-accent-400 transition-colors cursor-pointer">
-          <Camera className="w-12 h-12 text-brand-400 mx-auto mb-4" />
-          <p className="text-brand-700 font-medium mb-2">
-            Drop your photo here or click to upload
-          </p>
-          <p className="text-brand-500 text-sm">
-            Front-facing photo works best. Good lighting recommended.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-4 mt-6">
-          <button
-            onClick={onClose}
-            className="flex-1 px-4 py-3 text-brand-700 hover:bg-brand-100 rounded-lg transition-colors"
-          >
-            Cancel
-          </button>
-          <button className="flex-1 px-4 py-3 bg-accent-500 text-white rounded-lg hover:bg-accent-600 transition-colors">
-            Upload Photo
-          </button>
-        </div>
-
-        <p className="text-xs text-brand-500 text-center mt-4">
-          🔒 Your privacy matters. Photos are processed locally and never stored on our servers.
-        </p>
-      </motion.div>
-    </motion.div>
   );
 }

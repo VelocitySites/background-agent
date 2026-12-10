@@ -1,0 +1,13 @@
+{
+  "name": "lol-edge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Find League of Legends betting edges from live pace versus a player's own history.",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/anomaly.test.ts test/player.test.ts test/broadcast.test.ts",
+    "demo": "node --experimental-strip-types src/demo.ts",
+    "ui": "node --experimental-strip-types src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

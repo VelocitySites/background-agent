@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lane board</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <p class="eyebrow">Lane board</p>
+        <h1>Hide vs Chovy</h1>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <button type="button" class="tab is-on" data-tab="live">Live match</button>
+        <button type="button" class="tab" data-tab="library">Library</button>
+      </nav>
+      <div class="clock-block">
+        <p id="status" class="status">Live</p>
+        <p id="clock" class="clock">6:00</p>
+      </div>
+    </header>
+
+    <section id="live" class="live">
+      <div class="controls">
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="restart">Restart from 6:00</button>
+        <div class="speeds" role="group" aria-label="Replay speed">
+          <button type="button" data-speed="1">1×</button>
+          <button type="button" data-speed="20" class="is-on">20×</button>
+          <button type="button" data-speed="60">60×</button>
+        </div>
+        <p id="mode-note" class="note">Replay is sped up so you can see a lane break. Use 1× for a real clock.</p>
+      </div>
+
+      <div class="stage">
+        <section class="odds" aria-label="Team odds">
+          <form id="odds-form">
+            <label class="team team-blue">
+              <span class="side">Blue · Hide · Azir</span>
+              <span class="odds-line">
+                <input id="hide-odds" name="hide" type="number" min="1.01" max="50" step="0.01" value="1.67" aria-label="Hide decimal odds" />
+                <span id="hide-american" class="american">-149</span>
+              </span>
+              <span id="hide-implied" class="implied">Book implies 59.9%</span>
+            </label>
+            <label class="team team-red">
+              <span class="side">Red · Chovy · Orianna</span>
+              <span class="odds-line">
+                <input id="chovy-odds" name="chovy" type="number" min="1.01" max="50" step="0.01" value="2.25" aria-label="Chovy decimal odds" />
+                <span id="chovy-american" class="american">+125</span>
+              </span>
+              <span id="chovy-implied" class="implied">Book implies 44.4%</span>
+            </label>
+            <p id="hold" class="hold">Book hold</p>
+            <p class="hint">Type the price from your book. The read uses Hide’s odds.</p>
+          </form>
+        </section>
+
+        <section class="hero" id="hero" aria-live="polite">
+          <p class="eyebrow">Watching</p>
+          <h2>Loading the match…</h2>
+        </section>
+      </div>
+
+      <dl class="stats" aria-label="Lane right now">
+        <div><dt>CS</dt><dd id="stat-cs">0</dd></div>
+        <div><dt>Gold diff</dt><dd id="stat-gold">0</dd></div>
+        <div><dt>Kill diff</dt><dd id="stat-kills">0</dd></div>
+      </dl>
+
+      <details class="desk">
+        <summary>Type the live game yourself</summary>
+        <form id="desk-form" class="desk-form">
+          <label>Clock minutes <input id="desk-min" type="number" min="0" max="14" step="1" value="10" /></label>
+          <label>Seconds <input id="desk-sec" type="number" min="0" max="59" step="1" value="0" /></label>
+          <label>CS <input id="desk-cs" type="number" min="0" max="500" step="1" value="130" /></label>
+          <label>Gold diff <input id="desk-gold" type="number" min="-20000" max="20000" step="50" value="2000" /></label>
+          <label>Kill diff <input id="desk-kills" type="number" min="-20" max="30" step="1" value="4" /></label>
+          <button type="submit">Use these numbers</button>
+          <button type="button" id="back-to-replay">Back to replay</button>
+        </form>
+      </details>
+
+      <section class="tape" aria-label="Opportunities this match">
+        <h2>Opportunities this match</h2>
+        <div id="tape" class="tape-list"></div>
+      </section>
+    </section>
+
+    <section id="library" class="library" hidden>
+      <h2>Edges worth remembering</h2>
+      <p class="note">These come from his history, before you ever open a live game.</p>
+      <div id="review" class="review"></div>
+    </section>
+
+    <div id="share-sheet" class="sheet" hidden>
+      <div class="sheet-card" role="dialog" aria-labelledby="share-title">
+        <h2 id="share-title">Copied</h2>
+        <p>Paste this wherever you send picks.</p>
+        <pre id="share-body"></pre>
+        <button type="button" id="share-close">Close</button>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

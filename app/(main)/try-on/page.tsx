@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { DressedFigure } from "@/components/shop/DressedFigure";
 import { defaultOutfit } from "@/lib/shop/catalog";
 import { loadAvatar, readPortrait, saveAvatar, DEFAULT_AVATAR } from "@/lib/shop/avatar";
+import { loadMeasurements } from "@/lib/shop/measurements";
 
 type TryOnStep = "upload" | "result";
 
@@ -261,6 +262,7 @@ export default function TryOnPage() {
                       mode: "photo",
                       photoUrl: uploadedImage ?? undefined,
                     }}
+                    measurements={loadMeasurements()}
                     className="h-[460px] w-72"
                   />
                 </div>
@@ -272,6 +274,13 @@ export default function TryOnPage() {
                     className="px-6 py-3 text-brand-700 hover:text-brand-900 transition-colors"
                   >
                     Try Another Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push("/profile/measurements")}
+                    className="px-6 py-3 text-brand-700 hover:text-brand-900 transition-colors"
+                  >
+                    Add measurements
                   </button>
                   <button
                     type="button"

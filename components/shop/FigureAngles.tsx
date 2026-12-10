@@ -1,5 +1,6 @@
 import type { ClothingItem } from "@/lib/shop/catalog";
 import { adjustColor } from "@/lib/shop/color";
+import { BackAccessories, SideAccessories } from "@/components/shop/Accessories";
 
 export type FigureAngle = "front" | "right" | "back" | "left";
 
@@ -36,6 +37,7 @@ interface AngleBodyProps {
   bottom: ClothingItem | null;
   feet: ClothingItem | null;
   head: ClothingItem | null;
+  accessory?: ClothingItem | null;
   bodyScale: number;
 }
 
@@ -48,6 +50,7 @@ export function BackBody({
   bottom,
   feet,
   head,
+  accessory = null,
   bodyScale,
 }: AngleBodyProps) {
   const cloth = top?.color ?? `url(#${skinId})`;
@@ -114,6 +117,7 @@ export function BackBody({
         <path d="M70 48 C72 20 84 10 100 10 C116 10 128 20 130 48 C120 34 110 30 100 30 C90 30 80 34 70 48 Z" fill={hair} />
       )}
       <BackHeadwear item={head} hair={hair} />
+      <BackAccessories item={accessory} />
     </g>
   );
 }
@@ -150,6 +154,7 @@ export function SideBody({
   bottom,
   feet,
   head,
+  accessory = null,
   bodyScale,
 }: AngleBodyProps) {
   const cloth = top?.color ?? `url(#${skinId})`;
@@ -193,6 +198,7 @@ export function SideBody({
       )}
       <path d="M112 70 L112 82 L108 86" stroke={adjustColor(skin, -35)} strokeWidth="1.1" fill="none" />
       <SideHeadwear item={head} />
+      <SideAccessories item={accessory} />
     </g>
   );
 }

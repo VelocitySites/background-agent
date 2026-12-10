@@ -12,8 +12,15 @@ import {
   User,
   Upload,
 } from "lucide-react";
+import Link from "next/link";
 import { DressedFigure } from "@/components/shop/DressedFigure";
 import { defaultOutfit } from "@/lib/shop/catalog";
+import {
+  bodyTypeFromMeasurements,
+  hasMeasurements,
+  loadMeasurements,
+  type ShopperMeasurements,
+} from "@/lib/shop/measurements";
 import {
   BODY_TYPES,
   HAIR_COLORS,
@@ -32,6 +39,7 @@ export default function CreateAvatarPage() {
   const router = useRouter();
   const [step, setStep] = useState<CreationStep>("mode");
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [measurements, setMeasurements] = useState<ShopperMeasurements | null>(null);
   const [avatar, setAvatar] = useState<AvatarConfig>({
     mode: "random",
     skinTone: 2,
@@ -44,6 +52,7 @@ export default function CreateAvatarPage() {
   useEffect(() => {
     const saved = loadAvatar();
     if (saved) setAvatar(saved);
+    setMeasurements(loadMeasurements());
   }, []);
 
   const randomizeAvatar = () => {
@@ -77,7 +86,15 @@ export default function CreateAvatarPage() {
   };
 
   const handleComplete = (styleName: string) => {
-    const next = { ...avatar, startingStyle: styleName };
+    const savedMeasurements = measurements ?? loadMeasurements();
+    const next = {
+      ...avatar,
+      startingStyle: styleName,
+      bodyType:
+        savedMeasurements && hasMeasurements(savedMeasurements)
+          ? bodyTypeFromMeasurements(savedMeasurements)
+          : avatar.bodyType,
+    };
     saveAvatar(next);
     router.push(`/shop/experience?style=${encodeURIComponent(styleName.toLowerCase())}`);
   };
@@ -234,6 +251,7 @@ export default function CreateAvatarPage() {
                   <DressedFigure
                     outfit={defaultOutfit()}
                     avatar={avatar}
+                    measurements={measurements}
                     className="h-[460px] w-72"
                   />
                   <p className="text-sm text-brand-400">
@@ -348,6 +366,15 @@ export default function CreateAvatarPage() {
                       ))}
                     </div>
                   </div>
+
+                  <Link
+                    href="/profile/measurements"
+                    className="block text-sm text-accent-300 underline-offset-4 hover:underline"
+                  >
+                    {hasMeasurements(measurements)
+                      ? "Measurements saved — they set body and size in the shop"
+                      : "Add measurements so the figure and the sizes match you"}
+                  </Link>
 
                   {/* Continue Button */}
                   <motion.button

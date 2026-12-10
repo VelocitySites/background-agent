@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Menu, X, User } from "lucide-react";
-import { LOOKS_EVENT, loadLooks } from "@/lib/shop/looks";
+import { CART_EVENT, cartCount as countCartItems, loadCart } from "@/lib/shop/cart";
 
 const NAV_LINKS = [
   { href: "/shop/experience", label: "Shop" },
@@ -19,12 +19,12 @@ export function Navbar() {
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    const sync = () => setCartCount(loadLooks().length);
+    const sync = () => setCartCount(countCartItems(loadCart()));
     sync();
-    window.addEventListener(LOOKS_EVENT, sync);
+    window.addEventListener(CART_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
-      window.removeEventListener(LOOKS_EVENT, sync);
+      window.removeEventListener(CART_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
   }, []);

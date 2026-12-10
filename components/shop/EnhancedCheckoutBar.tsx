@@ -26,9 +26,13 @@ interface EnhancedCheckoutBarProps {
   onShare: () => void;
   deepDive?: boolean;
   onToggleDeepDive?: () => void;
+  fitLabel?: string;
+  lookReady?: boolean;
+  /** Sit in a parent stack instead of pinning itself to the viewport. */
+  embedded?: boolean;
 }
 
-const SLOT_ORDER: ClothingSlot[] = ["head", "top", "bottom", "feet"];
+const SLOT_ORDER: ClothingSlot[] = ["head", "top", "bottom", "feet", "accessory"];
 
 export function EnhancedCheckoutBar({
   items,
@@ -37,6 +41,9 @@ export function EnhancedCheckoutBar({
   onShare,
   deepDive = false,
   onToggleDeepDive,
+  fitLabel,
+  lookReady = false,
+  embedded = false,
 }: EnhancedCheckoutBarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const total = items.reduce((sum, item) => sum + item.price, 0);
@@ -48,7 +55,7 @@ export function EnhancedCheckoutBar({
     <motion.div
       initial={{ y: 100 }}
       animate={{ y: 0 }}
-      className="fixed bottom-0 left-0 right-0 z-40"
+      className={embedded ? "relative" : "fixed bottom-0 left-0 right-0 z-40"}
     >
       {/* Expanded panel */}
       <AnimatePresence>
@@ -83,7 +90,8 @@ export function EnhancedCheckoutBar({
                       {/* Remove button */}
                       <button
                         onClick={() => onRemoveItem(item.slot)}
-                        className="absolute -top-2 -right-2 w-6 h-6 bg-brand-600 hover:bg-red-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10"
+                        aria-label={`Take off ${item.name}`}
+                        className="absolute -top-2 -right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 hover:bg-red-500 sm:opacity-0 sm:group-hover:opacity-100"
                       >
                         <X className="w-3 h-3 text-white" />
                       </button>
@@ -116,8 +124,8 @@ export function EnhancedCheckoutBar({
               ) : (
                 <div className="text-center py-8">
                   <Sparkles className="w-8 h-8 text-brand-500 mx-auto mb-2" />
-                  <p className="text-brand-400">No items selected yet</p>
-                  <p className="text-brand-500 text-sm">Click on your avatar to add items</p>
+                  <p className="text-brand-400">Nothing on the figure yet</p>
+                  <p className="text-brand-500 text-sm">Tap a slot above, then a piece — it goes on immediately.</p>
                 </div>
               )}
             </div>
@@ -184,7 +192,8 @@ export function EnhancedCheckoutBar({
                     {/* Remove on hover */}
                     <button
                       onClick={() => onRemoveItem(item.slot)}
-                      className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label={`Take off ${item.name}`}
+                      className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 sm:opacity-0 sm:group-hover:opacity-100"
                     >
                       <X className="w-3 h-3 text-white" />
                     </button>
@@ -193,7 +202,7 @@ export function EnhancedCheckoutBar({
               </AnimatePresence>
 
               {sortedItems.length === 0 && (
-                <p className="text-brand-500 text-sm">No items selected</p>
+                <p className="text-sm text-brand-500">Tap a slot above to dress the figure</p>
               )}
             </div>
 
@@ -213,6 +222,8 @@ export function EnhancedCheckoutBar({
               <div className="text-right">
                 <p className="text-brand-400 text-xs hidden sm:block">
                   {items.length} {items.length === 1 ? "item" : "items"}
+                  {fitLabel ? ` · ${fitLabel}` : ""}
+                  {lookReady ? " · look ready" : ""}
                 </p>
                 <motion.p
                   key={total}
@@ -243,8 +254,8 @@ export function EnhancedCheckoutBar({
                 className="flex items-center gap-2 px-5 sm:px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-full font-medium shadow-lg shadow-accent-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 <ShoppingBag className="w-5 h-5" />
-                <span className="hidden sm:inline">Get This Look</span>
-                <span className="sm:hidden">Shop</span>
+                <span className="hidden sm:inline">Buy this look</span>
+                <span className="sm:hidden">Buy</span>
               </motion.button>
             </div>
           </div>

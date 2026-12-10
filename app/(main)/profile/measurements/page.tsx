@@ -1,55 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Camera,
   Ruler,
   CheckCircle,
   ArrowRight,
-  AlertCircle,
   Lock,
   Sparkles,
 } from "lucide-react";
+import {
+  EMPTY_MEASUREMENTS,
+  hasMeasurements,
+  loadMeasurements,
+  recommendSizes,
+  saveMeasurements,
+  type ShopperMeasurements,
+  type SizeRecommendations,
+} from "@/lib/shop/measurements";
 
 type MeasurementStep = "intro" | "capture" | "processing" | "results" | "manual";
 
-interface Measurements {
-  height: string;
-  weight: string;
-  chest: string;
-  waist: string;
-  hips: string;
-  inseam: string;
-  shoeSize: string;
-}
-
-interface SizeRecommendations {
-  tops: string;
-  bottoms: string;
-  outerwear: string;
-  shoes: string;
-}
-
 export default function MeasurementsPage() {
   const [step, setStep] = useState<MeasurementStep>("intro");
-  const [measurements, setMeasurements] = useState<Measurements>({
-    height: "",
-    weight: "",
-    chest: "",
-    waist: "",
-    hips: "",
-    inseam: "",
-    shoeSize: "",
-  });
+  const [measurements, setMeasurements] = useState<ShopperMeasurements>(EMPTY_MEASUREMENTS);
   const [recommendations, setRecommendations] = useState<SizeRecommendations | null>(
     null
   );
 
+  useEffect(() => {
+    const saved = loadMeasurements();
+    if (saved && hasMeasurements(saved)) {
+      setMeasurements(saved);
+      setRecommendations(recommendSizes(saved));
+      setStep("results");
+    }
+  }, []);
+
+  const persist = (next: ShopperMeasurements) => {
+    const recs = recommendSizes(next);
+    saveMeasurements(next);
+    setMeasurements(next);
+    setRecommendations(recs);
+    setStep("results");
+  };
+
   const handleCapture = () => {
     setStep("processing");
     setTimeout(() => {
-      setMeasurements({
+      persist({
         height: "5'10\"",
         weight: "165 lbs",
         chest: "40\"",
@@ -58,14 +58,7 @@ export default function MeasurementsPage() {
         inseam: "32\"",
         shoeSize: "10",
       });
-      setRecommendations({
-        tops: "M",
-        bottoms: "32",
-        outerwear: "M",
-        shoes: "10",
-      });
-      setStep("results");
-    }, 3000);
+    }, 1200);
   };
 
   return (
@@ -83,8 +76,8 @@ export default function MeasurementsPage() {
             Never Guess Your Size Again
           </h1>
           <p className="text-xl text-brand-300">
-            Take a few photos and we'll calculate your exact measurements. Get
-            personalized size recommendations for every item.
+            Save your measurements once. Every piece in the dressing room then shows
+            too small, true to size, or too large before you buy.
           </p>
         </div>
       </section>
@@ -102,11 +95,11 @@ export default function MeasurementsPage() {
                   <Sparkles className="w-10 h-10 text-accent-500" />
                 </div>
                 <h2 className="font-display text-2xl text-brand-900 mb-4">
-                  How It Works
+                  Sizes that match you
                 </h2>
                 <p className="text-brand-600 max-w-md mx-auto mb-8">
-                  Our AI analyzes photos to calculate your body measurements
-                  with high accuracy. No tape measure required.
+                  Type your measurements. The dressing room uses them to mark each
+                  piece too small, true to size, or too large before you buy.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -115,10 +108,10 @@ export default function MeasurementsPage() {
                       <span className="text-xl font-display text-brand-700">1</span>
                     </div>
                     <h3 className="font-medium text-brand-900 mb-2">
-                      Take 2 Photos
+                      Enter numbers
                     </h3>
                     <p className="text-sm text-brand-600">
-                      Front-facing and side profile in fitted clothing
+                      Height, chest, waist, and shoe size are enough
                     </p>
                   </div>
                   <div className="p-6 bg-brand-50 rounded-xl">
@@ -126,10 +119,10 @@ export default function MeasurementsPage() {
                       <span className="text-xl font-display text-brand-700">2</span>
                     </div>
                     <h3 className="font-medium text-brand-900 mb-2">
-                      AI Analysis
+                      See suggested sizes
                     </h3>
                     <p className="text-sm text-brand-600">
-                      Our system calculates your measurements in seconds
+                      Tops, bottoms, and shoes map from those measurements
                     </p>
                   </div>
                   <div className="p-6 bg-brand-50 rounded-xl">
@@ -137,28 +130,28 @@ export default function MeasurementsPage() {
                       <span className="text-xl font-display text-brand-700">3</span>
                     </div>
                     <h3 className="font-medium text-brand-900 mb-2">
-                      Perfect Sizes
+                      Try on with fit
                     </h3>
                     <p className="text-sm text-brand-600">
-                      Get recommendations for every brand and item
+                      The dressing room flags too small, true, or too large
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <button
-                    onClick={() => setStep("capture")}
+                    onClick={() => setStep("manual")}
                     className="flex items-center gap-2 px-8 py-4 bg-accent-500 text-white rounded-full font-medium hover:bg-accent-600 transition-colors"
                   >
-                    <Camera className="w-5 h-5" />
-                    Start Photo Capture
+                    <Ruler className="w-5 h-5" />
+                    Enter measurements
                   </button>
                   <button
-                    onClick={() => setStep("manual")}
+                    onClick={() => setStep("capture")}
                     className="flex items-center gap-2 px-8 py-4 text-brand-700 hover:text-brand-900 transition-colors"
                   >
-                    <Ruler className="w-5 h-5" />
-                    Enter Manually
+                    <Camera className="w-5 h-5" />
+                    Try the photo demo
                   </button>
                 </div>
               </div>
@@ -182,9 +175,12 @@ export default function MeasurementsPage() {
             animate={{ opacity: 1, y: 0 }}
           >
             <div className="bg-white rounded-2xl shadow-sm border border-brand-200 p-8">
-              <h2 className="font-display text-2xl text-brand-900 mb-6 text-center">
-                Photo Capture
+              <h2 className="font-display text-2xl text-brand-900 mb-2 text-center">
+                Photo demo
               </h2>
+              <p className="mb-6 text-center text-sm text-brand-500">
+                Camera capture is not wired yet. Continue fills sample measurements so you can see fit in the dressing room.
+              </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 {/* Front Photo */}
@@ -397,12 +393,12 @@ export default function MeasurementsPage() {
                     <input
                       type="text"
                       placeholder={placeholder}
-                      value={measurements[key as keyof Measurements]}
+                      value={measurements[key as keyof ShopperMeasurements]}
                       onChange={(e) =>
                         setMeasurements({
                           ...measurements,
                           [key]: e.target.value,
-                        })
+                        } as ShopperMeasurements)
                       }
                       className="w-full px-4 py-3 rounded-lg border border-brand-300 focus:border-accent-500 focus:ring-1 focus:ring-accent-500 outline-none transition-colors"
                     />
@@ -417,16 +413,8 @@ export default function MeasurementsPage() {
                 >
                   ← Back
                 </button>
-                <button
-                  onClick={() => {
-                    setRecommendations({
-                      tops: "M",
-                      bottoms: "32",
-                      outerwear: "M",
-                      shoes: measurements.shoeSize || "10",
-                    });
-                    setStep("results");
-                  }}
+                  <button
+                    onClick={() => persist(measurements)}
                   className="flex items-center gap-2 px-6 py-3 bg-accent-500 text-white rounded-full font-medium hover:bg-accent-600 transition-colors"
                 >
                   Calculate Sizes

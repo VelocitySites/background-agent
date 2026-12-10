@@ -31,7 +31,7 @@ export function CompleteTheLook({ currentOutfit, inventory, onAddItem }: Complet
         item.style.forEach((s) => currentStyles.add(s));
       });
 
-    const emptySlots = (["head", "top", "bottom", "feet"] as ClothingSlot[]).filter(
+    const emptySlots = (["head", "top", "bottom", "feet", "accessory"] as ClothingSlot[]).filter(
       (slot) => !currentOutfit[slot]
     );
 
@@ -54,7 +54,7 @@ export function CompleteTheLook({ currentOutfit, inventory, onAddItem }: Complet
   }, [currentOutfit, inventory]);
 
   const filledSlotsCount = Object.values(currentOutfit).filter((item) => item !== null).length;
-  const totalSlots = 4;
+  const totalSlots = 5;
   const completionPercentage = Math.round((filledSlotsCount / totalSlots) * 100);
 
   if (suggestions.length === 0) {
